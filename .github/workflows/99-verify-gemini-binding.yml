@@ -1,0 +1,31 @@
+name: Verify Gemini project binding
+on:
+  workflow_dispatch:
+    inputs:
+      expected_suffixes:
+        description: 'Comma-separated masked key suffixes shown in the verified free project'
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    environment: STOCK_LIST
+    steps:
+      - name: Check key binding without calling Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          EXPECTED_SUFFIXES: ${{ inputs.expected_suffixes }}
+        run: |
+          python3 - <<'PY'
+          import os
+          keys = [key.strip() for key in os.environ.get("GEMINI_API_KEY", "").split(",") if key.strip()]
+          expected = {value.strip() for value in os.environ["EXPECTED_SUFFIXES"].split(",") if value.strip()}
+          assert expected and all(len(value) == 4 for value in expected), "Invalid expected masked identifiers"
+          assert keys, "Gemini key is missing"
+          assert all(key[-4:] in expected for key in keys), "Key does not match the verified free project"
+          print("PASS: configured Gemini key matches the masked identifier in the verified Free tier project.")
+          print("No Gemini API request was made. No credential value was logged.")
+          PY
