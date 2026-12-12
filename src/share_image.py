@@ -27,6 +27,7 @@ from data_provider.board_rankings import (
     filter_concept_rankings,
     strip_invalid_saved_ranking_tables,
 )
+from src.report_locale import traditional_result, traditional_text
 
 PROJECT_URL = "https://github.com/ZhuLinsen/daily_stock_analysis"
 PROJECT_REPOSITORY = "ZhuLinsen/daily_stock_analysis"
@@ -34,13 +35,13 @@ PROJECT_DISPLAY_NAME = "股票智能分析系统"
 DEFAULT_XIAOHONGSHU_QR_PATH = "src/assets/share_image/xiaohongshu_qr.jpg"
 DEFAULT_XIAOHONGSHU_HANDLE = "@霸天土小豆"
 _MARKET_RE = re.compile(
-    r"(?:大盘复盘|市场复盘|market\s+(?:review|recap)|시황\s*리뷰)", re.IGNORECASE
+    r"(?:大盘复盘|市场复盘|大盤復盤|市場復盤|market\s+(?:review|recap)|시황\s*리뷰)", re.IGNORECASE
 )
 _MARKET_SCOPE_RE = re.compile(
-    r"(?:A股|港股|美股|日股|韩股|台股|澳股|中国\s*A주|미국|홍콩|일본|한국|대만|호주|\b(?:cn|hk|us|jp|kr|tw|au|asx)\b|a[-\s]?share|hong\s+kong|japan|korea|taiwan|australian?|u\.?s\.?)",
+    r"(?:A股|港股|美股|日股|韩股|韓股|台股|臺股|澳股|中国\s*A주|미국|홍콩|일본|한국|대만|호주|\b(?:cn|hk|us|jp|kr|tw|au|asx)\b|a[-\s]?share|hong\s+kong|japan|korea|taiwan|australian?|u\.?s\.?)",
     re.IGNORECASE,
 )
-_DASHBOARD_RE = re.compile(r"(?:决策仪表盘|decision\s+dashboard)", re.IGNORECASE)
+_DASHBOARD_RE = re.compile(r"(?:决策仪表盘|決策儀表盤|decision\s+dashboard)", re.IGNORECASE)
 _HEADING_RE = re.compile(r"^(#{1,4})\s+(.+?)\s*$", re.MULTILINE)
 _QUOTE_RE = re.compile(r"^\s*>\s+(.+?)\s*$", re.MULTILINE)
 _DATE_RE = re.compile(r"\b(20\d{2}-\d{2}-\d{2})(?:[ T]\d{2}:\d{2}(?::\d{2})?)?\b")
@@ -676,8 +677,8 @@ def _section(markdown_text: str, *terms: str, all_matches: bool = False) -> str:
     matches = list(_HEADING_RE.finditer(markdown_text or ""))
     sections: list[str] = []
     for index, match in enumerate(matches):
-        title = _plain(match.group(2)).lower()
-        if not any(term.lower() in title for term in terms):
+        title = traditional_text(_plain(match.group(2))).lower()
+        if not any(traditional_text(term).lower() in title for term in terms):
             continue
         level = len(match.group(1))
         end = len(markdown_text)
@@ -728,16 +729,16 @@ def _table_map(table: Table) -> dict[str, str]:
 
 def _find_table(markdown_text: str, *header_terms: str) -> Optional[Table]:
     for table in _parse_tables(markdown_text):
-        header = " ".join(table.headers).lower()
-        body = " ".join(" ".join(row) for row in table.rows).lower()
-        if all(term.lower() in f"{header} {body}" for term in header_terms):
+        header = traditional_text(" ".join(table.headers)).lower()
+        body = traditional_text(" ".join(" ".join(row) for row in table.rows)).lower()
+        if all(traditional_text(term).lower() in f"{header} {body}" for term in header_terms):
             return table
     return None
 
 
 def _mapped_value(mapping: dict[str, str], *labels: str) -> str:
     for key, value in mapping.items():
-        if any(label.lower() in key for label in labels) and _clean_value(value):
+        if any(traditional_text(label).lower() in traditional_text(key) for label in labels) and _clean_value(value):
             return _clean_value(value)
     return ""
 
@@ -791,7 +792,7 @@ def _meaningful_market_subsection_count(markdown_text: str) -> int:
 
 
 def _labeled_value(text: str, *labels: str, limit: int = 100) -> str:
-    joined = "|".join(re.escape(label) for label in labels)
+    joined = "|".join(re.escape(alias) for label in labels for alias in dict.fromkeys((label, traditional_text(label))))
     match = re.search(
         rf"(?:\*{{0,2}}(?:{joined})\*{{0,2}})\s*[:：]\s*(.+?)(?=\s*\||\n|$)",
         text or "",
@@ -801,7 +802,7 @@ def _labeled_value(text: str, *labels: str, limit: int = 100) -> str:
 
 
 def _labeled_line(text: str, *labels: str, limit: int = 100) -> str:
-    joined = "|".join(re.escape(label) for label in labels)
+    joined = "|".join(re.escape(alias) for label in labels for alias in dict.fromkeys((label, traditional_text(label))))
     match = re.search(
         rf"(?:\*{{0,2}}(?:{joined})\*{{0,2}})\s*[:：]\s*(.+?)(?=\n|$)",
         text or "",
@@ -811,7 +812,7 @@ def _labeled_line(text: str, *labels: str, limit: int = 100) -> str:
 
 
 def _list_after_label(text: str, *labels: str, limit: int = 3) -> list[str]:
-    joined = "|".join(re.escape(label) for label in labels)
+    joined = "|".join(re.escape(alias) for label in labels for alias in dict.fromkeys((label, traditional_text(label))))
     match = re.search(
         rf"(?:\*{{0,2}}[^\n]*(?:{joined})[^\n]*\*{{0,2}})\s*[:：]?\s*\n(?P<body>.*?)(?=\n\s*\*{{1,2}}[^\n]+\*{{1,2}}\s*[:：]|\n#|\Z)",
         text or "",
@@ -858,7 +859,7 @@ def _extract_date(markdown_text: str, fallback: date) -> str:
 def _market_label(text: str) -> str:
     scope = _plain(text)
     for label, pattern in _MARKET_LABEL_PATTERNS:
-        if pattern.search(scope):
+        if pattern.search(scope) or re.search(traditional_text(pattern.pattern), traditional_text(scope), pattern.flags):
             return label
     return ""
 
@@ -883,7 +884,7 @@ def _market_label_for_region(region: str) -> str:
 def _stock_heading_entry(raw_title: str) -> Optional[tuple[str, str]]:
     def _heading_name(fragment: str) -> str:
         name = _plain(fragment).strip(" -—()（）")
-        return re.sub(r"\b(?:分析报告|analysis report)$", "", name, flags=re.IGNORECASE).strip()
+        return re.sub(r"\b(?:分析报告|分析報告|analysis report)$", "", name, flags=re.IGNORECASE).strip()
 
     def _is_parenthesized(match: re.Match[str]) -> bool:
         start, end = match.span(1)
@@ -973,9 +974,9 @@ def _stock_data(markdown_text: str, generated_on: date) -> StockPoster:
             else:
                 code = match.group(1).upper() if match else ""
                 name = _plain(first_title[: match.start()] if match else first_title)
-            name = re.sub(r"(?:分析报告|analysis report)$", "", name, flags=re.IGNORECASE).strip()
+            name = re.sub(r"(?:分析报告|分析報告|analysis report)$", "", name, flags=re.IGNORECASE).strip()
 
-    score_match = re.search(r"(?:评分|score)\s*[:：]?\s*\*{0,2}(\d{1,3})", markdown_text, re.IGNORECASE)
+    score_match = re.search(r"(?:评分|評分|score)\s*[:：]?\s*\*{0,2}(\d{1,3})", markdown_text, re.IGNORECASE)
     core = _section(markdown_text, "核心结论", "core conclusion", "核心判断")
     action_terms = (
         "买入", "加仓", "持有", "观望", "减仓", "卖出", "回避", "警戒",
@@ -992,12 +993,12 @@ def _stock_data(markdown_text: str, generated_on: date) -> StockPoster:
                     re.IGNORECASE,
                 )
             )
-            if any(term in candidate.lower() for term in action_terms)
+            if any(traditional_text(term) in traditional_text(candidate.lower()) for term in action_terms)
         ),
         "",
     )
     quote_trend_match = re.search(
-        r"^\s*>\s+.*?(?:评分|score)\s*[:：]?\s*\*{0,2}\d{1,3}\*{0,2}\s*\|\s*([^\n|]+)",
+        r"^\s*>\s+.*?(?:评分|評分|score)\s*[:：]?\s*\*{0,2}\d{1,3}\*{0,2}\s*\|\s*([^\n|]+)",
         markdown_text,
         re.IGNORECASE | re.MULTILINE,
     )
@@ -1752,9 +1753,9 @@ def _should_keep_market_fallback(markdown_text: str, data: MarketPoster) -> bool
 
 def _tone_for_action(action: str) -> str:
     normalized = (action or "").lower()
-    if any(term in normalized for term in ("买", "加仓", "buy", "add")):
+    if any(term in normalized for term in ("买", "買", "加仓", "加倉", "buy", "add")):
         return "positive"
-    if any(term in normalized for term in ("卖", "减仓", "回避", "sell", "reduce", "avoid")):
+    if any(term in normalized for term in ("卖", "賣", "减仓", "減倉", "回避", "sell", "reduce", "avoid")):
         return "negative"
     return "primary"
 
@@ -2060,6 +2061,7 @@ def _footer(branding: ShareImageBranding, source_line: str, language: str) -> st
     """
 
 
+@traditional_result
 def build_share_image_html(
     markdown_text: str,
     *,

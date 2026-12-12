@@ -23,6 +23,7 @@ from src.services.wecom_markdown_renderer import (
     WECOM_MARKDOWN_MAX_BYTES,
     render_wecom_markdown_chunks,
 )
+from src.report_locale import traditional_markup
 
 
 logger = logging.getLogger(__name__)
@@ -85,6 +86,7 @@ class WechatSender:
         Returns:
             是否发送成功
         """
+        content = traditional_markup(content)
         if not self._wechat_url:
             logger.warning("WeChat Work Webhook not configured, skipping notification")
             return False

@@ -2864,27 +2864,23 @@ _FIELD_DEFINITIONS: Dict[str, Dict[str, Any]] = {
         "warning_codes": [],
     },
     "REPORT_LANGUAGE": {
-        "title": "Report Language",
-        "description": "Default output language for reports, Agent Chat fallback replies, and notification templates. Supported values: zh, en, ko.",
+        "title": "Report Language (Traditional Chinese)",
+        "description": "This fork forces Traditional Chinese reports and notifications. zh remains the internal language code; legacy en/ko settings are ignored.",
         "category": "notification",
         "data_type": "string",
         "ui_control": "select",
         "is_sensitive": False,
         "is_required": False,
-        "is_editable": True,
+        "is_editable": False,
         "default_value": "zh",
         "options": [
-            {"label": "Chinese", "value": "zh"},
-            {"label": "English", "value": "en"},
-            {"label": "Korean", "value": "ko"},
+            {"label": "繁體中文（固定）", "value": "zh"},
         ],
-        "validation": {"enum": ["zh", "en", "ko"]},
+        "validation": {"enum": ["zh"]},
         "display_order": 56,
         "help_key": "settings.notification.report_output",
         "examples": [
             "REPORT_LANGUAGE=zh",
-            "REPORT_LANGUAGE=en",
-            "REPORT_LANGUAGE=ko",
         ],
         "docs": [
             {

@@ -14,6 +14,7 @@ import re
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
 from src.formatters import extract_market_review_summary_lines
+from src.report_locale import traditional_markup, traditional_payload, traditional_text
 
 _ACTION_HEADER_TEMPLATE = {
     "buy": "green",
@@ -465,6 +466,12 @@ def _wrap_card_v2(
     footer: str = "",
     keyword: str = "",
 ) -> Dict[str, Any]:
+    title = traditional_text(title)
+    subtitle = traditional_text(subtitle)
+    tags = [(traditional_text(text), color) for text, color in tags]
+    elements = traditional_payload(elements)
+    footer = traditional_markup(footer)
+    web_cta_label = traditional_text(web_cta_label)
     body_elements = list(elements)
     if keyword:
         body_elements.insert(0, {"tag": "markdown", "content": f"<font color='grey'>{keyword}</font>"})

@@ -73,9 +73,8 @@ def _build_agent_chat_context(request: ChatRequest, config, skills: Optional[Lis
     context.pop("strategies", None)
     if skills is not None:
         context["skills"] = skills
-    report_language = context.get("report_language")
-    if not isinstance(report_language, str) or not report_language.strip():
-        context["report_language"] = config.report_language
+    # Keep request-scoped overrides from bypassing this fork's output policy.
+    context["report_language"] = "zh"
     return context
 
 

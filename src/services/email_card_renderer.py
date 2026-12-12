@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from src.formatters import email_dark_mode_css, extract_market_review_summary_lines
+from src.report_locale import traditional_result
 
 logger = logging.getLogger(__name__)
 
@@ -303,6 +304,7 @@ def _resolve_templates_dir() -> Path:
     return repo_templates
 
 
+@traditional_result
 def render_email_card_html(viewmodel: Any, *, webview: bool = False) -> Optional[str]:
     """Render a ``DashboardReportViewModel`` or ``MarketReviewViewModel`` to rich card HTML.
 

@@ -416,16 +416,16 @@ def test_multi_market_cn_tw_rendered_cards_preserve_ohl_foreign_turnover_and_all
         assert "23150.00" in rendered, f"{channel_name} dropped TW High"
         assert "22900.00" in rendered, f"{channel_name} dropped TW Low"
         assert "420.50" in rendered, f"{channel_name} dropped TW turnover"
-        assert "十亿新台币" in rendered, f"{channel_name} dropped TW turnover unit"
+        assert '十億新臺幣' in rendered, f"{channel_name} dropped TW turnover unit"
         # CN Open/High/Low preserved
         assert "3320.00" in rendered, f"{channel_name} dropped CN Open"
         # Unrendered industry & TW sector tables preserved
-        assert "半导体" in rendered, f"{channel_name} dropped CN industry table"
+        assert '半導體' in rendered, f"{channel_name} dropped CN industry table"
         assert "+3.18%" in rendered, f"{channel_name} dropped CN industry change"
-        assert "电子零组件" in rendered, f"{channel_name} dropped TW sector table"
+        assert '電子零元件' in rendered, f"{channel_name} dropped TW sector table"
         # Redundant already-rendered CN theme table omitted (zero duplicate heading)
-        assert "领涨题材 Top 5" not in rendered, f"{channel_name} duplicated theme table heading"
-        assert "算力光模块" in rendered
+        assert '領漲題材 Top 5' not in rendered, f"{channel_name} duplicated theme table heading"
+        assert '算力光模組' in rendered
 
     # Edge case: TW table where Open/High/Low are N/A and ONLY foreign turnover is populated
     # must STILL be preserved (since TW IndexVM omits foreign turnover), whereas a fully-covered
@@ -450,8 +450,8 @@ def test_multi_market_cn_tw_rendered_cards_preserve_ohl_foreign_turnover_and_all
         "\n".join(render_telegram_html_chunks(mv_edge)),
         "\n".join(render_wecom_markdown_chunks(mv_edge)),
     ):
-        assert "420.50" in rendered and "十亿新台币" in rendered
-        assert "A股简表" not in rendered
+        assert "420.50" in rendered and '十億新臺幣' in rendered
+        assert 'A股簡表' not in rendered
 
 
 def test_daily_market_context_reconstructs_viewmodel_from_history_payload():
@@ -533,7 +533,7 @@ def test_interactive_bot_context_threads_viewmodel_to_feishu_telegram_and_wecom(
 
     assert len(sent_feishu_cards) == 1
     assert sent_feishu_cards[0]["schema"] == "2.0"
-    assert "贵州茅台" in json.dumps(sent_feishu_cards[0], ensure_ascii=False)
+    assert '貴州茅臺' in json.dumps(sent_feishu_cards[0], ensure_ascii=False)
 
     # First-card rejection on Card 2.0 falls back cleanly to legacy Card 1.0
     fallback_contents = []
@@ -612,7 +612,7 @@ def test_interactive_bot_context_threads_viewmodel_to_feishu_telegram_and_wecom(
     assert len(wecom_sent) == 1
     assert wecom_sent[0][0] == "wrk-chat-1"
     assert '<font color="' in wecom_sent[0][1]
-    assert "贵州茅台" in wecom_sent[0][1]
+    assert '貴州茅臺' in wecom_sent[0][1]
 
 
 def test_telegram_and_wecom_aibot_fallback_flatten_pipe_tables_safely():
@@ -926,7 +926,7 @@ def test_system_config_service_supports_wecom_aibot_notification_test(tmp_path: 
     assert ok_res["success"] is True
     assert len(sent_payloads) == 1
     assert sent_payloads[0][0] == "chat-1"
-    assert "DSA 通知测试" in sent_payloads[0][1]["markdown"]["content"]
+    assert 'DSA 通知測試' in sent_payloads[0][1]["markdown"]["content"]
 
 
 def test_wecom_aibot_notification_test_enforces_timeout_seconds_across_auth_and_ack(tmp_path: Path):

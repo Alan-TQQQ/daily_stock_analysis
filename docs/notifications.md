@@ -1,5 +1,15 @@
 # 通知能力基线
 
+## 此 Fork 的繁體中文輸出政策（2026-12-12）
+
+此 Fork 固定使用中文分析流程（內部代碼 `zh`），並在各通知管道、郵件主旨、結構化卡片及圖片 HTML 的呈現階段，以 OpenCC `s2twp.json` 轉為繁體中文。GitHub Actions 固定傳入 `REPORT_LANGUAGE=zh`；本機、Docker、API 及 Desktop 的環境設定經 `Config._load_from_env()` 載入時，也會忽略舊有 `en/ko` 值。`PROMPT_LANGUAGE` 不是控制開關。
+
+更新後須重新安裝 `requirements.txt`；Docker 須重建，桌面版須重新打包（打包腳本已加入 OpenCC 資源）。既有歷史資料不會被批次改寫；重送文字報告會經過繁體轉換。原始分析模型、欄位鍵名、列舉值、數字、股票代號、URL、程式碼區塊與驗證用關鍵字保留。這項政策涵蓋報告與通知，不代表整個 Web／Desktop 操作介面已翻譯。
+
+模型會被要求以繁體撰寫並忠實翻譯報告中的英文新聞；OpenCC 本身不負責語言翻譯，外部來源的英文專名及程式碼會保留。轉換依詞庫執行，公司名稱、一簡多繁及臺灣用詞仍需抽樣核對。新增測試以模擬 HTTP／SMTP 驗證，不會發送真實通知。可透過還原本次 Git 提交恢復原行為；請勿以同步原作者覆蓋整個目錄的方式更新。
+
+來源：[原始專案](https://github.com/ZhuLinsen/daily_stock_analysis)、[OpenCC 官方文件](https://github.com/BYVoid/OpenCC#configurations-配置文件)。
+
 本文档记录通知能力 P0-P7 终态：渠道、配置 key、GitHub Actions 映射、Web 设置元数据、CLI 诊断口径、Web 一键测试、自定义 Webhook Body 模板语义、通知路由策略、降噪机制、聚合报告失败隔离、ntfy / Gotify 一等渠道、WebPush / Apprise 评估，以及本地 / Docker / GitHub Actions / Desktop 场景化配置说明。P0 只做基线与只读诊断；P1 增加 Web 单渠道真实测试；P2 产品化现有 Body 模板；P3 增加 report / alert / system_error 路由；P4 增加进程内降噪；P5 强化测试诊断和聚合报告逐渠道失败隔离；P6-A 新增 ntfy；P6-C 新增 Gotify；P6-D 只评估 WebPush / Apprise；P7 收口文档与 Actions env 对照表自动化，不新增运行时依赖、配置入口、per-URL 模板、跨进程持久化、真实每日摘要或重试循环。
 
 ## 渠道基线

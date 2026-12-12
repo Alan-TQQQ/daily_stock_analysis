@@ -31,7 +31,7 @@ TEST_BRANDING = ShareImageBranding(
 def test_wkhtml_renderer_uses_share_poster_dimensions_and_qr_template():
     with patch("imgkit.from_string", return_value=b"png") as render:
         assert _markdown_to_image_wkhtml(
-            "# 大盘复盘\n\n## 结论\n\n震荡",
+            '# 大盤復盤\n\n## 結論\n\n震盪',
             branding=TEST_BRANDING,
         ) == b"png"
 
@@ -39,9 +39,9 @@ def test_wkhtml_renderer_uses_share_poster_dimensions_and_qr_template():
     options = render.call_args.kwargs["options"]
     assert output is False
     assert 'class="poster market"' in html
-    assert "项目主页二维码" not in html
+    assert '專案主頁二維碼' not in html
     assert "ZhuLinsen/daily_stock_analysis" in html
-    assert "<b>小红书</b>@示例账号" in html
+    assert '<b>小紅書</b>@示例賬號' in html
     assert "123456" not in html
     assert options["width"] == 1080
     assert options["disable-smart-width"] == ""
@@ -63,14 +63,14 @@ def test_markdown_to_file_renderer_receives_the_same_share_poster(tmp_path, monk
     monkeypatch.setattr("src.md2img.shutil.rmtree", lambda _path: None)
 
     assert _markdown_to_image_m2f(
-        "# 贵州茅台 600519\n\n## 结论\n\n偏多",
+        '# 貴州茅臺 600519\n\n## 結論\n\n偏多',
         branding=TEST_BRANDING,
     ) == b"png"
     assert captured["command"] == resolved_m2f
     assert 'class="poster stock"' in captured["html"]
-    assert "项目主页二维码" not in captured["html"]
+    assert '專案主頁二維碼' not in captured["html"]
     assert "ZhuLinsen/daily_stock_analysis" in captured["html"]
-    assert "<b>小红书</b>@示例账号" in captured["html"]
+    assert '<b>小紅書</b>@示例賬號' in captured["html"]
     assert "123456" not in captured["html"]
 
 
@@ -90,7 +90,7 @@ def test_playwright_renderer_receives_the_same_share_poster(tmp_path, monkeypatc
     monkeypatch.setattr("src.md2img.shutil.rmtree", lambda _path: None)
 
     assert _markdown_to_image_playwright(
-        "# 贵州茅台 600519\n\n## 结论\n\n偏多",
+        '# 貴州茅臺 600519\n\n## 結論\n\n偏多',
         branding=TEST_BRANDING,
     ) == b"png"
     assert captured["args"][0] == resolved_playwright
@@ -104,7 +104,7 @@ def test_playwright_renderer_receives_the_same_share_poster(tmp_path, monkeypatc
     assert "--full-page" in captured["args"]
     assert 'class="poster stock"' in captured["html"]
     assert "ZhuLinsen/daily_stock_analysis" in captured["html"]
-    assert "<b>小红书</b>@示例账号" in captured["html"]
+    assert '<b>小紅書</b>@示例賬號' in captured["html"]
     assert "123456" not in captured["html"]
 
 
@@ -159,13 +159,13 @@ def test_wkhtml_renderer_forwards_structured_analysis_payload():
     }
     with patch("imgkit.from_string", return_value=b"png") as render:
         assert _markdown_to_image_wkhtml(
-            "# 占位名称 000657\n\n## 核心结论\n\n占位文本",
+            '# 佔位名稱 000657\n\n## 核心結論\n\n佔位文本',
             structured_payload=payload,
         ) == b"png"
 
     html = render.call_args.args[0]
-    assert "中钨高新" in html
-    assert "等待企稳" in html
+    assert '中鎢高新' in html
+    assert '等待企穩' in html
 
 
 def test_wkhtml_renderer_returns_none_when_share_poster_build_fails():

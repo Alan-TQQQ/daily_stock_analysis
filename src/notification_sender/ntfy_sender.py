@@ -14,6 +14,7 @@ import requests
 
 from src.config import Config
 from src.formatters import chunk_content_by_max_bytes, strip_hidden_markdown_metadata
+from src.report_locale import traditional_markup, traditional_text
 
 
 logger = logging.getLogger(__name__)
@@ -82,6 +83,8 @@ class NtfySender:
         timeout_seconds: Optional[float] = None,
     ) -> bool:
         """Publish a notification to ntfy using a JSON body with UTF-8 text."""
+        content = traditional_markup(content)
+        title = traditional_text(title) if title is not None else None
         if not self._is_ntfy_configured():
             logger.warning("ntfy URL not configured, skipping notification")
             return False
@@ -93,7 +96,7 @@ class NtfySender:
 
         if title is None:
             date_str = datetime.now().strftime("%Y-%m-%d")
-            title = f"📈 股票分析报告 - {date_str}"
+            title = f"📈 股票分析報告 - {date_str}"
         sanitized_content = strip_hidden_markdown_metadata(content).strip()
 
         headers = {

@@ -18,6 +18,7 @@ import json
 import os
 import sys
 import unittest
+from src.report_locale import traditional_text
 from datetime import date
 from unittest import mock
 from typing import Optional
@@ -351,7 +352,7 @@ class TestNotificationServiceSendToMethods(unittest.TestCase):
         self.assertTrue(result.success)
         self.assertEqual(result.status, "sent")
         self.assertEqual([item.channel for item in result.channel_results], ["__context__"])
-        mock_reply.assert_called_once_with("chat-1", "# 市场复盘\n\n正文")
+        mock_reply.assert_called_once_with("chat-1", "# 市場復盤\n\n正文")
         mock_webhook.assert_not_called()
 
     @mock.patch("src.notification.get_config")
@@ -1621,7 +1622,7 @@ class TestNotificationServiceReportGeneration(unittest.TestCase):
 
         self.assertIn('class="signal-trend positive"', html)
         self.assertIn(">看多<", html)
-        self.assertIn("个股决策卡", html)
+        self.assertIn("個股決策卡", html)
 
     @mock.patch("src.notification.get_config")
     def test_dashboard_share_image_reads_chinese_volume_line_from_generated_report(
@@ -1674,7 +1675,7 @@ class TestNotificationServiceReportGeneration(unittest.TestCase):
         markdown = service.generate_dashboard_report([result], report_date="2026-07-31")
         html = build_share_image_html(markdown, generated_on=date(2026, 7, 31))
 
-        self.assertIn("技术参考", html)
+        self.assertIn("技術參考", html)
         self.assertIn(">量能<", html)
         self.assertIn("1.35", html)
         self.assertIn("0.82%", html)
@@ -2615,7 +2616,7 @@ class TestNotificationServiceReportGeneration(unittest.TestCase):
         self.assertTrue(all(len(m) <= 1024 for m in messages), [len(m) for m in messages])
         delivered = "".join(messages)
         for line in lines:
-            self.assertIn(line, delivered)
+            self.assertIn(traditional_text(line), delivered)
 
     @mock.patch("time.sleep")
     @mock.patch("src.notification.get_config")
@@ -2640,8 +2641,8 @@ class TestNotificationServiceReportGeneration(unittest.TestCase):
         self.assertTrue(all(m.strip() for m in messages), messages)
         delivered = "".join(messages)
         self.assertGreaterEqual(delivered.count("A"), len(long_line))
-        self.assertIn("开头", delivered)
-        self.assertIn("结尾", delivered)
+        self.assertIn("開頭", delivered)
+        self.assertIn("結尾", delivered)
 
     @mock.patch("src.notification.get_config")
     @mock.patch("requests.post")

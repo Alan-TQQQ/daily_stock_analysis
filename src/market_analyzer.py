@@ -42,6 +42,7 @@ from src.services.intelligence_service import IntelligenceService
 from data_provider.base import DataFetcherManager
 from data_provider.board_rankings import BOARD_MOVERS_SAMPLE_SOURCE
 from data_provider.us_index_mapping import get_us_index_yf_symbol
+from src.report_locale import TRADITIONAL_LANGUAGE_INSTRUCTION
 
 logger = logging.getLogger(__name__)
 
@@ -2705,7 +2706,7 @@ Output the report content directly, no extra commentary.
 ---
 
 请直接输出复盘报告内容，不要输出其他说明文字。
-"""
+""" + TRADITIONAL_LANGUAGE_INSTRUCTION
     
     def _generate_template_review(self, overview: MarketOverview, news: List) -> str:
         """使用模板生成复盘报告（无大模型时的备选方案）"""

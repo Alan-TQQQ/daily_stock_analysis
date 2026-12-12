@@ -15,6 +15,7 @@ from src.formatters import (
     markdown_tables_to_key_value_rows,
     strip_hidden_markdown_metadata,
 )
+from src.report_locale import traditional_markup, traditional_text
 
 logger = logging.getLogger(__name__)
 
@@ -116,6 +117,8 @@ class DingtalkSender:
 
     def send_to_dingtalk(self, content: str, title: str = "", timeout_seconds: int = 10) -> bool:
         """发送 Markdown 消息到钉钉群 (Send DingTalk Markdown message)"""
+        content = traditional_markup(content)
+        title = traditional_text(title) if title is not None else None
         if not self.webhook_url:
             return False
         sanitized_content = strip_hidden_markdown_metadata(content).strip()

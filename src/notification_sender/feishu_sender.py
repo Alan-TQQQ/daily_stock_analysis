@@ -39,6 +39,7 @@ from src.services.feishu_card_builder import (
     build_feishu_cards_v2,
     extract_card_v2_fallback_markdown,
 )
+from src.report_locale import traditional_markup
 
 logger = logging.getLogger(__name__)
 
@@ -285,7 +286,7 @@ class FeishuSender:
     def _is_risk_heading(line: str) -> bool:
         label = line.strip().lstrip("#").replace("**", "").strip().rstrip(":：").strip()
         label = label.lstrip("🚨⚠\ufe0f ")
-        return label.casefold() in _RISK_HEADINGS
+        return label.casefold() in _RISK_HEADINGS or label.casefold() in {traditional_markup(item) for item in _RISK_HEADINGS}
 
     @staticmethod
     def _card_metadata_lines(content: str) -> list[str]:
@@ -295,7 +296,7 @@ class FeishuSender:
     @classmethod
     def _infer_card_header(cls, content: str) -> tuple[str, str]:
         """Infer Feishu card title and header template color from report markdown."""
-        title = "股票智能分析报告"
+        title = "股票智慧分析報告"
         lines = [line.strip() for line in cls._card_metadata_lines(content)]
         for line in lines:
             heading = _CARD_HEADING.match(line)
@@ -303,7 +304,7 @@ class FeishuSender:
                 title = heading[1].replace("**", "").replace(r"\*", "*")[:60]
                 break
 
-        if any(cls._is_risk_heading(line) for line in lines) or "异动告警" in title:
+        if any(cls._is_risk_heading(line) for line in lines) or "异动告警" in title or "異動告警" in title:
             return title, "red"
 
         counts = [
@@ -321,11 +322,11 @@ class FeishuSender:
                 for line in lines
                 if _CARD_HEADING.match(line) or re.match(r"^\S\s+\*\*", line)
             }
-        if "🔴" in markers or (not counts and any(word in title for word in ("卖出", "清仓"))):
+        if "🔴" in markers or (not counts and any(word in title for word in ("卖出", "清仓", "賣出", "清倉"))):
             template = "red"
-        elif markers & {"🟢", "💚"} or (not counts and any(word in title for word in ("买入", "加仓"))):
+        elif markers & {"🟢", "💚"} or (not counts and any(word in title for word in ("买入", "加仓", "買入", "加倉"))):
             template = "green"
-        elif markers & {"🟡", "⚪", "🟠"} or (not counts and any(word in title for word in ("观望", "持有", "减仓"))):
+        elif markers & {"🟡", "⚪", "🟠"} or (not counts and any(word in title for word in ("观望", "持有", "减仓", "觀望", "減倉"))):
             template = "orange"
         else:
             template = "blue"
@@ -399,7 +400,7 @@ class FeishuSender:
                     "actions": [
                         {
                             "tag": "button",
-                            "text": {"tag": "plain_text", "content": "打开 Web 工作台追问"},
+                            "text": {"tag": "plain_text", "content": "開啟 Web 工作台追問"},
                             "type": "primary",
                             "url": target_url,
                         }
@@ -741,6 +742,7 @@ class FeishuSender:
         Returns:
             Whether the send succeeded.
         """
+        content = traditional_markup(content)
         if content is None:
             logger.error("send_to_feishu: content must not be None")
             return False
@@ -805,7 +807,7 @@ class FeishuSender:
         if not isinstance(raw_text, str):
             return path, display_name
 
-        sanitized_text = strip_hidden_markdown_metadata(raw_text).strip()
+        sanitized_text = traditional_markup(strip_hidden_markdown_metadata(raw_text).strip())
         if sanitized_text == raw_text:
             return path, display_name
 

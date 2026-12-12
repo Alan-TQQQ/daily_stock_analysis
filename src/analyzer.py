@@ -410,6 +410,7 @@ class _AllModelsFailedError(Exception):
 
 
 from src.utils.data_processing import normalize_report_signal_attribution
+from src.report_locale import TRADITIONAL_LANGUAGE_INSTRUCTION
 
 
 def check_content_integrity(
@@ -2440,7 +2441,7 @@ class GeminiAnalyzer:
 """ + CANONICAL_DECISION_SCALE_PROMPT_ZH + """
 
 ## 输出格式：决策仪表盘 JSON
-【語言強制要求】：所有 JSON 欄位的值（包含標題、結論、分析理由、操作建議、風險提示等所有文字內容）必須全程使用「繁體中文（台灣用語）」撰寫，嚴禁出現任何簡體字！
+所有自然語言敘述使用繁體中文；JSON 鍵名及 schema 規定的機器列舉值保持原樣。
 请严格按照以下 JSON 格式输出，这是一个完整的【决策仪表盘】：
 
 ```json
@@ -2628,7 +2629,7 @@ class GeminiAnalyzer:
 """ + CANONICAL_DECISION_SCALE_PROMPT_ZH + """
 
 ## 输出格式：决策仪表盘 JSON
-【語言強制要求】：所有 JSON 欄位的值（包含標題、結論、分析理由、操作建議、風險提示等所有文字內容）必須全程使用「繁體中文（台灣用語）」撰寫，嚴禁出現任何簡體字！
+所有自然語言敘述使用繁體中文；JSON 鍵名及 schema 規定的機器列舉值保持原樣。
 请严格按照以下 JSON 格式输出，这是一个完整的【决策仪表盘】：
 
 ```json
@@ -3216,7 +3217,7 @@ Output strictly in the following JSON format. This is a complete Decision Dashbo
 - 所有 JSON 键名保持不变。
 - `decision_type` 必须保持为 `buy|hold|sell`。
 - 所有面向用户的人类可读文本值必须使用中文。
-"""
+""" + TRADITIONAL_LANGUAGE_INSTRUCTION
 
     def _has_channel_config(self, config: Config) -> bool:
         """Check if multi-channel config (channels / YAML / legacy model_list) is active."""
@@ -5874,6 +5875,7 @@ Output the complete Decision Dashboard in JSON format."""
 - 所有 JSON 键名必须保持不变，不要翻译键名。
 - `decision_type` 必须保持为 `buy`、`hold`、`sell`。
 - 所有面向用户的人类可读文本值必须使用中文。
+- 所有標題與自然語言敘述必須使用繁體中文（臺灣用語）；英文新聞請忠實翻譯，保留代號與來源連結。
 - 当数据缺失时，请使用中文直接说明“{no_data_text}，无法判断”。
 """
         

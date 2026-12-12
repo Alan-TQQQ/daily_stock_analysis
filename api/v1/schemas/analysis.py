@@ -84,8 +84,13 @@ class AnalyzeRequest(BaseModel):
     report_language: Optional[Literal["zh", "en", "ko"]] = Field(
         None,
         validation_alias=AliasChoices("report_language", "reportLanguage"),
-        description="本次分析报告输出语言；未传时使用全局 REPORT_LANGUAGE",
+        description="相容舊版語言參數；此 Fork 固定使用中文流程並輸出繁體中文，en/ko 會正規化為 zh",
     )
+    @field_validator("report_language")
+    @classmethod
+    def force_chinese_report_branch(cls, value):
+        return "zh" if value is not None else None
+
     skills: Optional[List[str]] = Field(
         None,
         validation_alias=AliasChoices("skills", "strategies"),
@@ -124,8 +129,13 @@ class MarketReviewRequest(BaseModel):
     report_language: Optional[Literal["zh", "en", "ko"]] = Field(
         None,
         validation_alias=AliasChoices("report_language", "reportLanguage"),
-        description="本次大盘复盘报告输出语言；未传时使用全局 REPORT_LANGUAGE",
+        description="相容舊版語言參數；此 Fork 固定使用中文流程並輸出繁體中文，en/ko 會正規化為 zh",
     )
+    @field_validator("report_language")
+    @classmethod
+    def force_chinese_report_branch(cls, value):
+        return "zh" if value is not None else None
+
     region: Optional[str] = Field(
         None,
         min_length=1,

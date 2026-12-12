@@ -18,6 +18,7 @@ from src.formatters import (
     markdown_tables_to_key_value_rows,
     strip_hidden_markdown_metadata,
 )
+from src.report_locale import traditional_markup
 
 
 logger = logging.getLogger(__name__)
@@ -72,6 +73,7 @@ class DiscordSender:
         Returns:
             是否发送成功
         """
+        content = traditional_markup(content)
         sanitized_content = strip_hidden_markdown_metadata(content).strip()
         if not sanitized_content:
             logger.warning("Discord message content is empty, skipping notification")

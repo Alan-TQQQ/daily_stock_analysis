@@ -57,6 +57,7 @@ from src.formatters import (
 )
 from src.notification_capabilities import get_channel_profile
 from src.services.wecom_markdown_renderer import render_wecom_markdown_chunks
+from src.report_locale import traditional_markup
 
 
 logger = logging.getLogger(__name__)
@@ -120,6 +121,7 @@ class WecomAibotSender:
         Returns:
             是否发送成功（未启用/未配置/不可用/失败/异常一律显式 False）
         """
+        content = traditional_markup(content)
         if not self._wecom_aibot_push_enabled:
             logger.debug(
                 "[WeCom Aibot Push] WECOM_AIBOT_PUSH_ENABLED is not enabled, "

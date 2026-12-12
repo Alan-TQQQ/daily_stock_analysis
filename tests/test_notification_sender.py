@@ -23,6 +23,7 @@ import requests
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from src.config import Config
+from src.report_locale import traditional_markup
 from src.formatters import TRUNCATION_SUFFIX, utf16_len
 from src.notification_sender import (
     AstrbotSender,
@@ -143,7 +144,7 @@ class TestDiscordSender(unittest.TestCase):
 
         self.assertTrue(result)
         call_kw = mock_post.call_args[1]
-        self.assertEqual(call_kw["json"]["content"], content)
+        self.assertEqual(call_kw["json"]["content"], traditional_markup(content))
 
     @mock.patch("src.notification_sender.discord_sender.requests.post")
     def test_send_webhook_http_error_returns_false(self, mock_post):
@@ -439,11 +440,11 @@ class TestFeishuSender(unittest.TestCase):
         self.assertTrue(result)
         payload = mock_post.call_args.kwargs["json"]
         rendered = payload["card"]["elements"][0]["text"]["content"]
-        self.assertIn("**日报**", rendered)
-        self.assertIn("**📊 分析结果摘要**", rendered)
-        self.assertIn("• 600519：强势", rendered)
+        self.assertIn('**日報**', rendered)
+        self.assertIn('**📊 分析結果摘要**', rendered)
+        self.assertIn('• 600519：強勢', rendered)
         self.assertNotIn("股票：600519", rendered)
-        self.assertIn("[详情](https://example.com/report)", rendered)
+        self.assertIn('[詳情](https://example.com/report)', rendered)
         self.assertNotIn("| --- |", rendered)
 
     @mock.patch("src.notification_sender.feishu_sender.requests.post")
@@ -645,7 +646,7 @@ class TestFeishuSender(unittest.TestCase):
         call = mock_raw.call_args
         self.assertEqual(call[0][1], "interactive")  # msg_type
         card = json.loads(call[0][2])
-        self.assertEqual(card["header"]["title"]["content"], "股票智能分析报告")
+        self.assertEqual(card["header"]["title"]["content"], '股票智慧分析報告')
         self.assertEqual(card["elements"][0]["text"]["tag"], "lark_md")
         self.assertIn("**bold**", card["elements"][0]["text"]["content"])
 
@@ -1164,7 +1165,7 @@ class TestNtfySender(unittest.TestCase):
             json.loads(call_kw["data"].decode("utf-8")),
             {
                 "topic": "dsa-topic",
-                "title": "中文标题",
+                "title": '中文標題',
                 "message": "正文 **Markdown**",
                 "markdown": True,
             },
@@ -1234,7 +1235,7 @@ class TestNtfySender(unittest.TestCase):
             # rejects a JSON body above 8192 bytes with HTTP 413.
             self.assertLess(len(payload["message"].encode("utf-8")), 4096)
             self.assertLessEqual(len(body), 8192)
-            self.assertEqual(payload["title"], f"日报 ({index}/{total})")
+            self.assertEqual(payload["title"], f'日報 ({index}/{total})')
             self.assertEqual(payload["topic"], "dsa-topic")
             self.assertTrue(payload["markdown"])
         sent_text = "".join(
@@ -1271,7 +1272,7 @@ class TestNtfySender(unittest.TestCase):
         mock_post.assert_called_once()
         mock_sleep.assert_not_called()
         payload = json.loads(mock_post.call_args.kwargs["data"].decode("utf-8"))
-        self.assertEqual(payload["title"], "日报")
+        self.assertEqual(payload["title"], '日報')
         self.assertEqual(payload["message"], "股" * 1300)
 
     @mock.patch("src.notification_sender.ntfy_sender.time.sleep")
@@ -1369,7 +1370,7 @@ class TestGotifySender(unittest.TestCase):
         self.assertEqual(
             call_kw["json"],
             {
-                "title": "中文标题",
+                "title": '中文標題',
                 "message": "正文 **Markdown**",
                 "extras": {
                     "client::display": {
@@ -1540,7 +1541,7 @@ class TestCustomWebhookSender(unittest.TestCase):
         self.assertEqual(
             payload,
             {
-                "title": "股票分析报告",
+                "title": '股票分析報告',
                 "body": "hello",
                 "group": "stock",
             },
@@ -1696,7 +1697,7 @@ class TestCustomWebhookSender(unittest.TestCase):
         self.assertEqual(
             payload,
             {
-                "title": "股票分析报告",
+                "title": '股票分析報告',
                 "body": "hello",
                 "sound": "bell",
             },
@@ -1719,7 +1720,7 @@ class TestCustomWebhookSender(unittest.TestCase):
         self.assertEqual(
             payload,
             {
-                "title": "股票分析报告",
+                "title": '股票分析報告',
                 "content": 'line 1\nline "2"',
             },
         )
@@ -2723,12 +2724,12 @@ class TestSlackSender(unittest.TestCase):
 
         self.assertTrue(result)
         payload = json.loads(mock_post.call_args.kwargs["data"].decode("utf-8"))
-        self.assertIn("## 日报", payload["text"])
-        self.assertIn("[详情](https://example.com/report)", payload["text"])
+        self.assertIn('## 日報', payload["text"])
+        self.assertIn('[詳情](https://example.com/report)', payload["text"])
         block_text = payload["blocks"][0]["text"]["text"]
-        self.assertIn("*日报*", block_text)
-        self.assertIn("<https://example.com/report|详情>", block_text)
-        self.assertNotIn("## 日报", block_text)
+        self.assertIn('*日報*', block_text)
+        self.assertIn("<https://example.com/report|詳情>", block_text)
+        self.assertNotIn('## 日報', block_text)
 
     @mock.patch("src.notification_sender.slack_sender.requests.post")
     def test_send_slack_blocks_convert_markdown_tables(self, mock_post):
@@ -2745,8 +2746,8 @@ class TestSlackSender(unittest.TestCase):
         self.assertTrue(result)
         payload = json.loads(mock_post.call_args.kwargs["data"].decode("utf-8"))
         block_text = payload["blocks"][0]["text"]["text"]
-        self.assertIn("*日报*", block_text)
-        self.assertIn("• 600519：强势", block_text)
+        self.assertIn('*日報*', block_text)
+        self.assertIn('• 600519：強勢', block_text)
         self.assertNotIn("| --- |", block_text)
 
     def test_build_blocks_filters_whitespace_only_segments(self):
@@ -2779,8 +2780,8 @@ class TestSlackSender(unittest.TestCase):
                 self.assertTrue(blk["text"]["text"].strip())
                 all_block_texts.append(blk["text"]["text"])
         combined = "\n".join(all_block_texts)
-        self.assertIn("• S0000：买入", combined)
-        self.assertIn("• S0039：买入", combined)
+        self.assertIn('• S0000：買入', combined)
+        self.assertIn('• S0039：買入', combined)
         self.assertNotIn("| --- |", combined)
 
     @mock.patch("src.notification_sender.slack_sender.requests.post")
@@ -2814,7 +2815,7 @@ class TestSlackSender(unittest.TestCase):
 
         self.assertTrue(result)
         payload = json.loads(mock_post.call_args.kwargs["data"].decode("utf-8"))
-        self.assertIn("[详情][ref]", payload["text"])
+        self.assertIn('[詳情][ref]', payload["text"])
         self.assertIn("[ref]: https://example.com/report", payload["text"])
 
     @mock.patch("src.notification_sender.slack_sender.requests.post")
@@ -2984,7 +2985,7 @@ class TestTelegramSender(unittest.TestCase):
         second_payload = mock_post.call_args_list[1][1]["json"]
         self.assertEqual(first_payload["parse_mode"], "Markdown")
         self.assertNotIn("parse_mode", second_payload)
-        self.assertEqual(second_payload["text"], "*ST宝实")
+        self.assertEqual(second_payload["text"], '*ST寶實')
 
     @mock.patch("src.notification_sender.telegram_sender.requests.post")
     def test_send_plain_text_fallback_keeps_original_text_after_legacy_markdown_error(self, mock_post):
@@ -3003,8 +3004,8 @@ class TestTelegramSender(unittest.TestCase):
         self.assertTrue(result)
         first_payload = mock_post.call_args_list[0][1]["json"]
         second_payload = mock_post.call_args_list[1][1]["json"]
-        self.assertEqual(first_payload["text"], "关注 *AAPL* \\(未闭合\\)")
-        self.assertEqual(second_payload["text"], content)
+        self.assertEqual(first_payload["text"], '關注 *AAPL* \\(未閉合\\)')
+        self.assertEqual(second_payload["text"], traditional_markup(content))
 
     @mock.patch("src.notification_sender.telegram_sender.requests.post")
     def test_send_uses_legacy_telegram_report_formatter(self, mock_post):
@@ -3025,12 +3026,12 @@ class TestTelegramSender(unittest.TestCase):
         self.assertTrue(result)
         payload = mock_post.call_args.kwargs["json"]
         rendered = payload["text"]
-        self.assertIn("日报", rendered)
-        self.assertIn("📊 分析结果摘要", rendered)
-        self.assertIn("• 600519：强势", rendered)
+        self.assertIn('日報', rendered)
+        self.assertIn('📊 分析結果摘要', rendered)
+        self.assertIn('• 600519：強勢', rendered)
         self.assertNotIn("| --- |", rendered)
-        self.assertIn("[详情](https://example.com/report)", rendered)
-        self.assertNotIn("# 日报", rendered)
+        self.assertIn('[詳情](https://example.com/report)', rendered)
+        self.assertNotIn('# 日報', rendered)
 
     @mock.patch("src.notification_sender.telegram_sender.requests.post")
     def test_send_strips_hidden_market_region_metadata_from_text_payload(self, mock_post):
@@ -3183,18 +3184,18 @@ class TestFeishuStructuredCard(unittest.TestCase):
             for report, risk_count in reports:
                 with self.subTest(mode=mode, risk_count=risk_count):
                     card = self._send_card(report, mode, web_url)
-                    self.assertEqual(card["header"]["title"]["content"], report.lstrip().splitlines()[0].lstrip("# "))
+                    self.assertEqual(card["header"]["title"]["content"], traditional_markup(report.lstrip().splitlines()[0].lstrip("# ")))
                     self.assertEqual(card["header"]["template"], "red")
                     bodies = [element["text"]["content"] for element in card["elements"] if element["tag"] == "div"]
-                    panels = [body for body in bodies if "风险警报" in body]
+                    panels = [body for body in bodies if "風險警報" in body]
                     self.assertEqual(len(panels), risk_count)
-                    self.assertIn("监管调查", panels[0])
-                    self.assertNotIn("销售回升", panels[0])
-                    self.assertNotIn("平安银行", panels[0])
-                    self.assertGreater(next(i for i, body in enumerate(bodies) if "销售回升" in body), bodies.index(panels[0]))
+                    self.assertIn('監管調查', panels[0])
+                    self.assertNotIn('銷售回升', panels[0])
+                    self.assertNotIn('平安銀行', panels[0])
+                    self.assertGreater(next(i for i, body in enumerate(bodies) if '銷售回升' in body), bodies.index(panels[0]))
                     if risk_count == 2:
-                        self.assertIn("估值风险", panels[1])
-                        self.assertTrue(any("平安银行" in body for body in bodies[bodies.index(panels[0]) + 1:]))
+                        self.assertIn('估值風險', panels[1])
+                        self.assertTrue(any('平安銀行' in body for body in bodies[bodies.index(panels[0]) + 1:]))
                     self.assertEqual(card["elements"][-1]["actions"][0]["url"], web_url)
 
     def test_workspace_url_priority_and_plain_text_title_in_both_modes(self):
@@ -3211,10 +3212,10 @@ class TestFeishuStructuredCard(unittest.TestCase):
         for mode in ("webhook", "app"):
             with self.subTest(mode=mode):
                 card = self._send_card(report, mode)
-                self.assertEqual(card["header"]["title"]["content"], "🟢 实际报告")
+                self.assertEqual(card["header"]["title"]["content"], '🟢 實際報告')
                 self.assertEqual(card["header"]["template"], "green")
                 self.assertEqual([item["tag"] for item in card["elements"]], ["div"])
-                self.assertIn("示例风险", card["elements"][0]["text"]["content"])
+                self.assertIn('示例风险', card["elements"][0]["text"]["content"])
 
     def test_real_dashboard_colors_ignore_zero_counts_in_both_modes(self):
         from src.analyzer import AnalysisResult
@@ -3276,7 +3277,7 @@ class TestFeishuStructuredCard(unittest.TestCase):
 
         card = self._send_card(report, "app", web_url)
 
-        self.assertEqual(card["header"]["title"]["content"], "🟢 个股报告")
+        self.assertEqual(card["header"]["title"]["content"], '🟢 個股報告')
         self.assertEqual([element["tag"] for element in card["elements"]], ["div"])
         self.assertIn("正文", card["elements"][0]["text"]["content"])
 

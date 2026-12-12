@@ -96,6 +96,7 @@ from src.notification_sender import (
     resolve_gotify_message_endpoint,
     resolve_ntfy_endpoint,
 )
+from src.report_locale import traditional_markup
 
 logger = logging.getLogger(__name__)
 
@@ -934,6 +935,7 @@ class NotificationService(
 
         主要用于从机器人 Stream 模式触发的任务，确保结果能回到触发的会话。
         """
+        content = traditional_markup(content)
         success = False
 
         # 尝试钉钉会话
@@ -3308,6 +3310,7 @@ class NotificationService(
         Returns:
             保存的文件路径
         """
+        content = traditional_markup(content)
         from pathlib import Path
 
         if filename is None:

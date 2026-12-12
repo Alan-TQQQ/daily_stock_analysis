@@ -23,6 +23,8 @@ from unittest.mock import MagicMock, patch
 import pytest
 import requests
 
+from src.report_locale import traditional_text
+
 from src.formatters import format_slack_mrkdwn, markdown_to_plain_text, utf16_len
 from src.notification import NotificationChannel, NotificationService
 from src.notification_sender.custom_webhook_sender import CustomWebhookSender
@@ -284,24 +286,24 @@ def test_email_card_html_combined_report_structure_and_size():
 
     # Institutional hero banner + real board_kind_label ("题材") + full stock & market fields
     assert "#0f172a" in lowered
-    assert "领涨题材" in html_doc
-    assert "领跌题材" in html_doc
-    assert "算力光模块" in html_doc
-    assert "永鼎股份" in html_doc and "贵州茅台" in html_doc
+    assert '領漲題材' in html_doc
+    assert '領跌題材' in html_doc
+    assert '算力光模組' in html_doc
+    assert "永鼎股份" in html_doc and '貴州茅臺' in html_doc
     # Stop-loss prominently bordered in red
     assert "2px solid #dc2626" in html_doc
     assert "22.40元" in html_doc
     # Long chip structure promoted to full-width row (not squeezed into half-cell)
-    assert "获利比例 78.2%" in html_doc
+    assert '獲利比例 78.2%' in html_doc
     # Financials, catalysts, sectors, data sources preserved
     assert "市盈率(TTM)" in html_doc
     assert "股息率" in html_doc
-    assert "800G光模块订单放量" in html_doc
-    assert "光通信" in html_doc
+    assert '800G光模組訂單放量' in html_doc
+    assert '光通訊' in html_doc
     assert "efinance, akshare, tavily" in html_doc
     # Orphaned markdown table heading should NOT appear in summary box
-    assert "领涨题材 Top 5" not in html_doc
-    assert "光模块业绩超预期" in html_doc
+    assert '領漲題材 Top 5' not in html_doc
+    assert '光模組業績超預期' in html_doc
 
 
 def test_email_card_dark_mode_and_single_stock_pushplus_budget():
@@ -311,7 +313,7 @@ def test_email_card_dark_mode_and_single_stock_pushplus_budget():
     html_doc = render_email_card_html(vm)
     assert html_doc is not None
     assert len(html_doc.encode("utf-8")) <= PUSHPLUS_HTML_CARD_MAX_BYTES
-    assert "作战点位" in html_doc
+    assert '作戰點位' in html_doc
     assert '<meta name="color-scheme" content="light dark">' in html_doc
     assert '<meta name="supported-color-schemes" content="light dark">' in html_doc
     dark = html_doc.split("@media (prefers-color-scheme: dark){", 1)[1].split("}}", 1)[0]
@@ -339,7 +341,7 @@ def test_email_card_html_standalone_market_review_no_duplicate_title():
     html_doc = render_email_card_html(mv)
     assert html_doc is not None
     # Title appears in <title> and hero banner, NOT duplicated as a third card heading
-    assert html_doc.count("2026-04-20 大盘复盘") == 2
+    assert html_doc.count('2026-04-20 大盤復盤') == 2
 
 
 def test_email_sender_uses_card_html_when_viewmodel_provided_and_falls_back_when_none():
@@ -379,7 +381,7 @@ def test_email_sender_uses_card_html_when_viewmodel_provided_and_falls_back_when
     assert "2px solid #dc2626" in card_html_part
     assert "DAILY STOCK ANALYSIS" not in md_html_part
     # Default subject backward-compatible
-    assert "股票智能分析报告" in str(sent_messages[0]["Subject"])
+    assert '股票智慧分析報告' in str(sent_messages[0]["Subject"])
 
 
 # ---------------------------------------------------------------------------
@@ -412,7 +414,7 @@ def test_feishu_card_v2_schema_elements_and_wire_budget():
     # Check market review card uses real board_kind_label ("题材") and collapsible_panel
     mv_card = cards[0]
     mv_str = json.dumps(mv_card, ensure_ascii=False)
-    assert "领涨题材" in mv_str
+    assert '領漲題材' in mv_str
     assert any(el.get("tag") == "column_set" for el in mv_card["body"]["elements"])
     assert any(el.get("tag") == "collapsible_panel" for el in mv_card["body"]["elements"])
 
@@ -529,9 +531,9 @@ def test_email_card_html_single_stock_summary_only_and_five_stock_budget():
     assert single_html is not None
     assert "永鼎股份" in single_html
     assert "600105" in single_html
-    assert "光通信主升浪确立" in single_html
+    assert '光通訊主升浪確立' in single_html
     # Detail-only battle plan section should stay hidden in summary_only mode
-    assert "作战点位" not in single_html
+    assert '作戰點位' not in single_html
 
     five_stocks = tuple(
         _sample_stock(code=f"60010{i}", name=f"样本标的{i}", score=70 + i)
@@ -594,7 +596,7 @@ def test_feishu_card_v2_lossless_pagination_never_drops_panel_data():
     combined_text = json.dumps(cards, ensure_ascii=False)
     # 100% of financials, tail news, and data sources preserved across continuation cards!
     assert "市盈率(TTM)" in combined_text
-    assert "动态24" in combined_text
+    assert '動態24' in combined_text
     assert "efinance, akshare, tavily" in combined_text
 
     # When max_card_bytes is impossibly small for lossless Card 2.0, return [] to trigger Card 1.0 fallback
@@ -658,8 +660,8 @@ def test_feishu_webhook_timeout_does_not_duplicate_and_second_card_rejection_pre
     assert "schema" not in multi_calls[2]["card"]
     # Card 1 (market review "上证指数") must NOT be resent in card 2's fallback!
     card2_fallback_str = json.dumps(multi_calls[2]["card"], ensure_ascii=False)
-    assert "上证指数" not in card2_fallback_str
-    assert "贵州茅台" in card2_fallback_str
+    assert '上證指數' not in card2_fallback_str
+    assert '貴州茅臺' in card2_fallback_str
 
 
 def test_feishu_card_v2_forbids_saturated_column_backgrounds():
@@ -687,9 +689,9 @@ def test_feishu_card_v2_forbids_saturated_column_backgrounds():
         _check_elements(card["body"]["elements"])
 
     full_str = json.dumps(cards, ensure_ascii=False)
-    assert "<text_tag color='red'>领涨题材</text_tag>" in full_str
-    assert "<text_tag color='green'>领跌题材</text_tag>" in full_str
-    assert "<text_tag color='red'>止损位</text_tag>" in full_str
+    assert "<text_tag color='red'>領漲題材</text_tag>" in full_str
+    assert "<text_tag color='green'>領跌題材</text_tag>" in full_str
+    assert "<text_tag color='red'>止損位</text_tag>" in full_str
 
 
 def test_feishu_card_v2_panel_contrast_escaping_and_fallback_tag_stripping():
@@ -707,7 +709,7 @@ def test_feishu_card_v2_panel_contrast_escaping_and_fallback_tag_stripping():
     vm_multi = _sample_dashboard(include_market=False, stocks=(tricky, _sample_stock()))
     multi_str = json.dumps(build_feishu_cards_v2(vm_multi), ensure_ascii=False)
     assert "<at id=all>" not in multi_str
-    assert r"\*ST示范" in multi_str
+    assert '\\*ST示範' in multi_str
 
     # Card 2.0 -> 1.0 fallback markdown strips <font> and <text_tag> tags cleanly
     fallback_md = extract_card_v2_fallback_markdown(card)
@@ -731,27 +733,27 @@ def test_wecom_semantic_markdown_chunks_and_module_boundaries():
         assert '<font color="comment">' in ch
 
     # Chunk 0 = Market Review with warning/info colors and real board_kind_label
-    assert "上证指数" in chunks[0]
-    assert "领涨题材" in chunks[0]
+    assert '上證指數' in chunks[0]
+    assert '領漲題材' in chunks[0]
     assert '<font color="warning">' in chunks[0]
     assert '<font color="info">' in chunks[0]
 
     # Chunk 1 & 2 = Dedicated per-stock messages (zero mid-sentence 1/3 slicing)
-    assert "贵州茅台" in chunks[1] and "永鼎股份" not in chunks[1]
-    assert "永鼎股份" in chunks[2] and "贵州茅台" not in chunks[2]
-    assert "> **核心结论**" in chunks[2]
+    assert '貴州茅臺' in chunks[1] and "永鼎股份" not in chunks[1]
+    assert "永鼎股份" in chunks[2] and '貴州茅臺' not in chunks[2]
+    assert '> **核心結論**' in chunks[2]
     assert "22.40元" in chunks[2]
 
     # Standalone MarketReviewViewModel works independently
     mv_chunks = render_wecom_markdown_chunks(_sample_market_review(), max_bytes=4000)
     assert len(mv_chunks) == 1
-    assert "算力光模块" in mv_chunks[0]
+    assert '算力光模組' in mv_chunks[0]
 
     # Summary-only dashboard works cleanly
     sum_vm = replace(_sample_dashboard(include_market=False), summary_only=True)
     sum_chunks = render_wecom_markdown_chunks(sum_vm, max_bytes=4000)
     assert len(sum_chunks) == 1
-    assert "贵州茅台" in sum_chunks[0] and "永鼎股份" in sum_chunks[0]
+    assert '貴州茅臺' in sum_chunks[0] and "永鼎股份" in sum_chunks[0]
 
 
 def test_wechat_sender_uses_semantic_renderer_only_for_markdown_with_viewmodel():
@@ -853,12 +855,12 @@ def test_telegram_html_chunks_formatting_and_utf16_budget():
     assert "<b>▍" in joined
     # Bold sniper levels (no washed-out <code> prices) & zero blurry CJK <i> italics
     assert "<b>23.30元</b>" in joined
-    assert "🛑 <b>止损位：22.40元</b>" in joined
+    assert '🛑 <b>止損位：22.40元</b>' in joined
     assert "<i>" not in joined
     assert "<pre>" in joined and "</pre>" in joined
     assert "┄┄┄┄┄┄┄┄┄┄┄┄" in joined
     assert "<blockquote expandable>" in joined
-    assert "领涨题材" in joined
+    assert '領漲題材' in joined
     assert "市盈率(TTM)" in joined
     # Balanced tags check
     assert joined.count("<b>") == joined.count("</b>")
@@ -978,7 +980,7 @@ def test_dingtalk_flattens_tables_and_enforces_ascii_json_20kb_wire_limit():
 
     with patch("src.notification_sender.dingtalk_sender.requests.post", side_effect=_ok_post), \
          patch("src.notification_sender.dingtalk_sender.time.sleep"):
-        assert sender.send_to_dingtalk(table_md, title="大盘与个股复盘") is True
+        assert sender.send_to_dingtalk(table_md, title='大盤與個股復盤') is True
 
     assert len(posted) >= 2
     for p in posted:
@@ -986,7 +988,7 @@ def test_dingtalk_flattens_tables_and_enforces_ascii_json_20kb_wire_limit():
         assert wire_ascii_bytes <= 20_000, f"DingTalk ASCII wire payload exceeded 20KB: {wire_ascii_bytes}"
     first_text = posted[0]["markdown"]["text"]
     assert "|------|" not in first_text
-    assert "• 理想买点：23.30元（MA5支撑）" in first_text
+    assert '• 理想買點：23.30元（MA5支撐）' in first_text
 
 
 def test_discord_flattens_tables_and_custom_webhook_chunks_without_tail_loss():
@@ -1018,8 +1020,8 @@ def test_discord_flattens_tables_and_custom_webhook_chunks_without_tail_loss():
         assert d_sender.send_to_discord(table_md) is True
     assert len(d_posted) >= 2
     assert "|---|" not in "\n".join(d_posted)
-    assert "• 止损位：22.40元" in d_posted[0]
-    assert "尾部风险提示绝不丢弃！" in d_posted[-1]
+    assert '• 止損位：22.40元' in d_posted[0]
+    assert '尾部風險提示絕不丟棄！' in d_posted[-1]
 
     # CustomWebhookSender Discord branch chunks instead of truncating at 1900 chars
     cw_cfg = SimpleNamespace(
@@ -1041,7 +1043,7 @@ def test_discord_flattens_tables_and_custom_webhook_chunks_without_tail_loss():
     assert len(cw_posted) >= 2
     assert all(len(c) <= 2000 for c in cw_posted)
     assert "|---|" not in "\n".join(cw_posted)
-    assert "尾部风险提示绝不丢弃！" in cw_posted[-1]
+    assert '尾部風險提示絕不丟棄！' in cw_posted[-1]
 
 
 @pytest.mark.parametrize("body", ["# fallback md", ""])
@@ -1065,7 +1067,7 @@ def test_pushplus_preserves_near_limit_card_without_outlook_styles(body):
     assert payload["template"] == "html"
     card = payload["content"]
     assert len(card.encode("utf-8")) <= PUSHPLUS_HTML_CARD_MAX_BYTES
-    assert "补" * 210 in card and "22.40元" in card
+    assert '補' * 210 in card and "22.40元" in card
     assert "prefers-color-scheme: dark" in card
     assert "data-ogsc" not in card and "data-ogsb" not in card
 
@@ -1101,8 +1103,8 @@ def test_pushplus_preserves_text_heavy_market_review_near_limit(with_body):
     assert payload["template"] == "html"
     html = payload["content"]
     assert len(html.encode("utf-8")) <= PUSHPLUS_HTML_CARD_MAX_BYTES
-    assert html.count(observation) == 73
-    assert all(index.name in html for index in indices)
+    assert html.count(traditional_text(observation)) == 73
+    assert all(traditional_text(index.name) in html for index in indices)
     assert "prefers-color-scheme: dark" in html
 
 
@@ -1154,7 +1156,7 @@ def test_wecom_aibot_uses_semantic_viewmodel_and_flattens_legacy_tables():
     assert len(sent_texts) == 2
     assert '<font color="warning">' in sent_texts[0][1]
     assert "|---|" not in sent_texts[1][1]
-    assert "• 止损位：22.40元" in sent_texts[1][1]
+    assert '• 止損位：22.40元' in sent_texts[1][1]
 
 
 def test_gotify_serverchan3_and_plain_text_for_pushover_bark():
@@ -1167,8 +1169,8 @@ def test_gotify_serverchan3_and_plain_text_for_pushover_bark():
     plain = markdown_to_plain_text(raw_md)
     assert "###" not in plain and "**" not in plain and "`" not in plain and "|---|" not in plain
     assert "https://example.com" not in plain
-    assert "• 止损位：22.40元" in plain
-    assert "公告" in plain and "注意风控" in plain
+    assert '• 止损位：22.40元' in plain
+    assert "公告" in plain and '注意风控' in plain
 
     cw = CustomWebhookSender(SimpleNamespace(
         custom_webhook_urls=[], custom_webhook_bearer_token="", custom_webhook_body_template="", webhook_verify_ssl=True
@@ -1176,7 +1178,7 @@ def test_gotify_serverchan3_and_plain_text_for_pushover_bark():
     bark_payload = cw._build_custom_webhook_payload("https://api.day.app/key", raw_md)
     assert "|---|" not in bark_payload["body"]
     assert "###" not in bark_payload["body"]
-    assert "• 止损位：22.40元" in bark_payload["body"]
+    assert '• 止损位：22.40元' in bark_payload["body"]
 
     # 2. Gotify flattens pipe tables
     g_sender = GotifySender(SimpleNamespace(
@@ -1186,7 +1188,7 @@ def test_gotify_serverchan3_and_plain_text_for_pushover_bark():
     with patch("src.notification_sender.gotify_sender.requests.post", side_effect=lambda u, json=None, **kw: (g_posted.append(json), MagicMock(status_code=200))[1]):
         assert g_sender.send_to_gotify(raw_md) is True
     assert "|---|" not in g_posted[0]["message"]
-    assert "• 止损位：" in g_posted[0]["message"]
+    assert '• 止損位：' in g_posted[0]["message"]
 
     # 3. ServerChan3 validates business error code/errno and attaches compact short summary
     s3_sender = Serverchan3Sender(SimpleNamespace(serverchan3_sendkey="SCT123"))
@@ -1261,9 +1263,9 @@ def test_zero_truncation_on_long_market_review_and_oversized_blocks_across_all_r
     # 1. Email HTML keeps non-redundant liquidity table AND line 25 (no 14-line cutoff)
     email_html = render_email_card_html(long_mv)
     assert email_html is not None
-    assert "北向资金" in email_html and "+82.4亿" in email_html
-    assert "第25条终极结论" in email_html
-    assert "领涨题材 Top 5" not in email_html
+    assert '北向資金' in email_html and '+82.4億' in email_html
+    assert '第25條終極結論' in email_html
+    assert '領漲題材 Top 5' not in email_html
 
     # 2. Feishu Card 2.0 keeps liquidity table AND line 25 (losslessly paginating under tight budget)
     feishu_cards = build_feishu_cards_v2(long_mv, max_card_bytes=5500, ensure_ascii_budget=True)
@@ -1271,7 +1273,7 @@ def test_zero_truncation_on_long_market_review_and_oversized_blocks_across_all_r
     for c in feishu_cards:
         assert len(json.dumps(c, ensure_ascii=True).encode("utf-8")) <= 5500
     feishu_all = json.dumps(feishu_cards, ensure_ascii=False)
-    assert "北向资金" in feishu_all and "第25条终极结论" in feishu_all
+    assert '北向資金' in feishu_all and '第25條終極結論' in feishu_all
 
     # 3. Telegram HTML splits oversized expandable block across balanced UTF-16 chunks (ZERO silent drop!)
     tg_chunks = render_telegram_html_chunks(long_mv, max_utf16=600)
@@ -1282,7 +1284,7 @@ def test_zero_truncation_on_long_market_review_and_oversized_blocks_across_all_r
         assert ch.count("<pre>") == ch.count("</pre>")
         assert ch.count("<blockquote") == ch.count("</blockquote>")
     tg_all = "\n".join(tg_chunks)
-    assert "北向资金" in tg_all and "第25条终极结论" in tg_all
+    assert '北向資金' in tg_all and '第25條終極結論' in tg_all
 
     # 4. WeCom semantic markdown preserves liquidity table, line 25, AND unbroken long paragraph losslessly
     unbroken_mv = replace(
@@ -1294,7 +1296,7 @@ def test_zero_truncation_on_long_market_review_and_oversized_blocks_across_all_r
     for ch in wecom_chunks:
         assert len(ch.encode("utf-8")) <= 700
     wecom_all = "".join(wecom_chunks)
-    assert "北向资金" in wecom_all and "第25条终极结论" in wecom_all and "尾标END999" in wecom_all
+    assert '北向資金' in wecom_all and '第25條終極結論' in wecom_all and '尾標END999' in wecom_all
 
 
 def test_context_sections_render_cleanly_across_all_four_rich_channels():
@@ -1334,9 +1336,9 @@ def test_context_sections_render_cleanly_across_all_four_rich_channels():
     email_html = render_email_card_html(vm)
     assert email_html is not None
     assert "###" not in email_html
-    assert "尾盘确认" in email_html and "78%" in email_html and "第4条冲突不可被截断" in email_html
+    assert '尾盤確認' in email_html and "78%" in email_html and '第4條衝突不可被截斷' in email_html
     assert "2026-04-19 15:05" in email_html
-    assert email_html.index("短期乖离率偏高") < email_html.index("阶段决策")
+    assert email_html.index('短期乖離率偏高') < email_html.index('階段決策')
 
     # 2. Email HTML 5-stock size budget stays strictly below Gmail 102 KB clip threshold
     five_stocks = tuple(replace(stock, code=f"60010{i}", name=f"样例股{i}") for i in range(5))
@@ -1353,8 +1355,8 @@ def test_context_sections_render_cleanly_across_all_four_rich_channels():
     panel_str = json.dumps(panels[0], ensure_ascii=False)
     top_str = json.dumps([el for el in body_elems if el.get("tag") != "collapsible_panel"], ensure_ascii=False)
     assert "###" not in json.dumps(feishu_cards, ensure_ascii=False)
-    assert "阶段决策" in panel_str and "第4条冲突不可被截断" in panel_str and "2026-04-19 15:05" in panel_str
-    assert "阶段决策" not in top_str
+    assert '階段決策' in panel_str and '第4條衝突不可被截斷' in panel_str and "2026-04-19 15:05" in panel_str
+    assert '階段決策' not in top_str
 
     # 4. Telegram HTML: zero raw ###, real line breaks preserved inside <blockquote expandable>, zero <i>
     tg_chunks = render_telegram_html_chunks(vm)
@@ -1362,18 +1364,18 @@ def test_context_sections_render_cleanly_across_all_four_rich_channels():
     tg = tg_chunks[0]
     assert "###" not in tg
     assert "<i>" not in tg
-    assert "<b>▸ 🛡️ 阶段决策</b>\n• 执行窗口: 尾盘确认" in tg
-    assert "• 中等: 第4条冲突不可被截断（均值回归）" in tg
-    assert tg.index("短期乖离率偏高") < tg.index("<blockquote expandable>") < tg.index("阶段决策")
+    assert '<b>▸ 🛡️ 階段決策</b>\n• 執行視窗: 尾盤確認' in tg
+    assert '• 中等: 第4條衝突不可被截斷（均值迴歸）' in tg
+    assert tg.index('短期乖離率偏高') < tg.index("<blockquote expandable>") < tg.index('階段決策')
 
     # 5. WeCom Markdown: zero raw ###, real line breaks preserved, Alert-First (risk before context_sections)
     wecom_chunks = render_wecom_markdown_chunks(vm, max_bytes=4000)
     assert len(wecom_chunks) == 1
     wc = wecom_chunks[0]
     assert "###" not in wc
-    assert "**▸ 🛡️ 阶段决策**\n• <font color=\"comment\">执行窗口: 尾盘确认" in wc
-    assert "第4条冲突不可被截断" in wc
-    assert wc.index("短期乖离率偏高") < wc.index("阶段决策")
+    assert '**▸ 🛡️ 階段決策**\n• <font color="comment">執行視窗: 尾盤確認' in wc
+    assert '第4條衝突不可被截斷' in wc
+    assert wc.index('短期乖離率偏高') < wc.index('階段決策')
 
     # 6. Stress: emoji + embedded newlines + raw <font>/<at> tags + tight chunk budgets
     stress_sec = (
@@ -1405,7 +1407,7 @@ def test_context_sections_render_cleanly_across_all_four_rich_channels():
         assert ch.count("<b>") == ch.count("</b>")
         assert ch.count("<blockquote") == ch.count("</blockquote>")
     tg_all = "\n".join(tg_stress)
-    assert "• 第一行说明 🚀" in tg_all and "• 第二行明细 📈 保留换行" in tg_all and "TAIL_END" in tg_all
+    assert '• 第一行說明 🚀' in tg_all and '• 第二行明細 📈 保留換行' in tg_all and "TAIL_END" in tg_all
 
     # WeCom byte budget + embedded newline split + balanced <font> tags across every chunk
     wc_stress = render_wecom_markdown_chunks(stress_vm, max_bytes=600)
@@ -1414,7 +1416,7 @@ def test_context_sections_render_cleanly_across_all_four_rich_channels():
         assert len(ch.encode("utf-8")) <= 600
         assert ch.count("<font ") == ch.count("</font>")
     wc_all = "\n".join(wc_stress)
-    assert "第二行明细 📈 保留换行" in wc_all and "TAIL_END" in wc_all
+    assert '第二行明細 📈 保留換行' in wc_all and "TAIL_END" in wc_all
 
     # WeCom long-prefix + <font> line never drops prefix or body when prefix exceeds budget
     from src.services.wecom_markdown_renderer import _pack_sections_by_bytes
@@ -1426,7 +1428,7 @@ def test_context_sections_render_cleanly_across_all_four_rich_channels():
         assert len(ch.encode("utf-8")) <= 512
         assert ch.count("<font ") == ch.count("</font>")
     lp_all = "".join(lp_chunks)
-    assert "**超长前置标题**" in lp_all and "尾标正文KEEP_ME" in lp_all
+    assert '**超长前置标题**' in lp_all and '尾标正文KEEP_ME' in lp_all
 
 
 def test_email_card_renderer_prefers_pyinstaller_meipass_and_packaging_bundles_templates(tmp_path, monkeypatch):
@@ -1446,7 +1448,7 @@ def test_email_card_renderer_prefers_pyinstaller_meipass_and_packaging_bundles_t
     vm = _sample_market_review()
     rendered = render_email_card_html(vm)
     assert rendered is not None
-    assert "MEIPASS:2026-04-20 大盘复盘" in rendered
+    assert 'MEIPASS:2026-04-20 大盤復盤' in rendered
 
     empty_bundle = tmp_path / "empty_bundle"
     empty_bundle.mkdir()

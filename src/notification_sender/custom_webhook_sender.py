@@ -23,6 +23,7 @@ from src.formatters import (
     markdown_to_plain_text,
     strip_hidden_markdown_metadata,
 )
+from src.report_locale import traditional_markup
 
 
 logger = logging.getLogger(__name__)
@@ -225,6 +226,7 @@ class CustomWebhookSender:
         Returns:
             是否至少有一个 Webhook 发送成功
         """
+        content = traditional_markup(content)
         if not self._custom_webhook_urls:
             logger.warning("Custom Webhook not configured, skipping")
             return False
@@ -298,7 +300,7 @@ class CustomWebhookSender:
             try:
                 if self._is_discord_webhook(url):
                     files = {"file": ("report.png", image_bytes, "image/png")}
-                    data = {"content": "📈 股票智能分析报告"}
+                    data = {"content": "📈 股票智慧分析報告"}
                     headers = {"User-Agent": "StockAnalysis/1.0"}
                     if self._custom_webhook_bearer_token:
                         headers["Authorization"] = (
@@ -616,7 +618,7 @@ class CustomWebhookSender:
             return {
                 "msgtype": "markdown",
                 "markdown": {
-                    "title": "股票分析报告",
+                    "title": "股票分析報告",
                     "text": markdown_tables_to_key_value_rows(sanitized_content, bullet="•")
                 }
             }
@@ -643,7 +645,7 @@ class CustomWebhookSender:
         # Bark (iOS 推送)，先转清爽纯文本再由调用方按 APNs payload 字节上限截断
         if self._is_bark_webhook(url):
             return {
-                "title": "股票分析报告",
+                "title": "股票分析報告",
                 "body": markdown_to_plain_text(sanitized_content),
                 "group": "stock"
             }
@@ -663,7 +665,7 @@ class CustomWebhookSender:
         if not template:
             return None
 
-        title = "股票分析报告"
+        title = "股票分析報告"
         variables = {
             "title": title,
             "title_json": json.dumps(title, ensure_ascii=False),
@@ -691,7 +693,7 @@ class CustomWebhookSender:
         return {
             "msgtype": "markdown",
             "markdown": {
-                "title": "股票分析报告",
+                "title": "股票分析報告",
                 "text": text,
             },
         }

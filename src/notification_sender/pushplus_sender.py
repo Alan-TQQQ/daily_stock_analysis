@@ -14,6 +14,7 @@ import requests
 from src.config import Config
 from src.formatters import chunk_content_by_max_bytes, strip_hidden_markdown_metadata
 from src.services.email_card_renderer import render_email_card_html
+from src.report_locale import traditional_markup, traditional_text
 
 
 logger = logging.getLogger(__name__)
@@ -79,6 +80,8 @@ class PushplusSender:
         Returns:
             是否发送成功
         """
+        content = traditional_markup(content)
+        title = traditional_text(title) if title is not None else None
         if not self._pushplus_token:
             logger.warning("PushPlus Token not configured, skipping notification")
             return False
@@ -87,7 +90,7 @@ class PushplusSender:
 
         if title is None:
             date_str = datetime.now().strftime('%Y-%m-%d')
-            title = f"📈 股票分析报告 - {date_str}"
+            title = f"📈 股票分析報告 - {date_str}"
 
         # 提供 ViewModel 且单封机构研报卡片 HTML <= 19.5KB 时，优先走原生 template="html"
         if viewmodel is not None:

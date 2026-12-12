@@ -579,7 +579,7 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
 
     @patch("src.config.setup_env")
     @patch.object(Config, "_parse_litellm_yaml", return_value=[])
-    def test_report_language_prefers_preexisting_process_env_over_env_file(
+    def test_report_language_forces_chinese_despite_english_process_env(
         self,
         _mock_parse_yaml,
         _mock_setup_env,
@@ -598,11 +598,11 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
             ):
                 config = Config._load_from_env()
 
-        self.assertEqual(config.report_language, "en")
+        self.assertEqual(config.report_language, "zh")
 
     @patch("src.config.setup_env")
     @patch.object(Config, "_parse_litellm_yaml", return_value=[])
-    def test_report_language_uses_env_file_when_process_env_is_absent(
+    def test_report_language_forces_chinese_despite_english_env_file(
         self,
         _mock_parse_yaml,
         _mock_setup_env,
@@ -620,7 +620,7 @@ class ConfigEnvCompatibilityTestCase(unittest.TestCase):
             ):
                 config = Config._load_from_env()
 
-        self.assertEqual(config.report_language, "en")
+        self.assertEqual(config.report_language, "zh")
 
     @patch("src.config.setup_env")
     @patch.object(Config, "_parse_litellm_yaml", return_value=[])

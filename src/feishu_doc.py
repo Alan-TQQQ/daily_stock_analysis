@@ -6,6 +6,7 @@ import lark_oapi as lark
 from lark_oapi.api.docx.v1 import *
 from typing import List, Dict, Any, Optional
 from src.config import get_config
+from src.report_locale import traditional_markup, traditional_text
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,8 @@ class FeishuDocManager:
         """
         创建日报文档
         """
+        title = traditional_text(title)
+        content_md = traditional_markup(content_md)
         if not self.client or not self.is_configured():
             logger.warning("Feishu SDK not initialized or configuration missing, skipping creation")
             return None

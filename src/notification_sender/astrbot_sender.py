@@ -15,6 +15,7 @@ import requests
 
 from src.config import Config
 from src.formatters import markdown_to_html_document, strip_hidden_markdown_metadata
+from src.report_locale import traditional_markup
 
 
 logger = logging.getLogger(__name__)
@@ -51,6 +52,7 @@ class AstrbotSender:
         Returns:
             是否发送成功
         """
+        content = traditional_markup(content)
         if self._astrbot_config['astrbot_url']:
             return self._send_astrbot(content, timeout_seconds=timeout_seconds)
 

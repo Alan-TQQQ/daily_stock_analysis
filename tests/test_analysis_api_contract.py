@@ -357,7 +357,7 @@ class AnalysisApiContractTestCase(unittest.TestCase):
         self.assertEqual(call_kwargs["trigger_source"], "api")
         runtime_config = call_kwargs.get("config")
         self.assertIsNotNone(runtime_config)
-        self.assertEqual(getattr(runtime_config, "report_language", None), "en")
+        self.assertEqual(getattr(runtime_config, "report_language", None), "zh")
         self.assertIsNot(runtime_config, config)
 
     def test_trigger_market_review_accepts_camel_case_report_language_alias(self) -> None:
@@ -406,7 +406,7 @@ class AnalysisApiContractTestCase(unittest.TestCase):
 
         call_kwargs = run_market_review.call_args.kwargs
         runtime_config = call_kwargs.get("config")
-        self.assertEqual(getattr(runtime_config, "report_language", None), "en")
+        self.assertEqual(getattr(runtime_config, "report_language", None), "zh")
         self.assertEqual(call_kwargs["trigger_source"], "api")
 
     def test_trigger_market_review_passes_canonical_request_region_without_mutating_config(self) -> None:
@@ -3754,7 +3754,7 @@ class AnalysisApiContractTestCase(unittest.TestCase):
             analysis_phase="auto",
             force_refresh=False,
             notify=True,
-            report_language="en",
+            report_language="zh",
         )
 
     def test_trigger_analysis_async_passes_and_returns_analysis_phase(self) -> None:

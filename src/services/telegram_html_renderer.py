@@ -18,6 +18,7 @@ import unicodedata
 from typing import Any, Dict, List, Sequence
 
 from src.formatters import extract_market_review_summary_lines, utf16_len
+from src.report_locale import traditional_text
 
 TELEGRAM_HTML_MAX_UTF16 = 4096
 
@@ -33,6 +34,7 @@ _SNIPER_ICON = {
 
 
 def _esc(val: object) -> str:
+    val = traditional_text(str(val or ""))
     return _html.escape(str(val or ""), quote=False)
 
 
@@ -547,7 +549,7 @@ def render_telegram_html_chunks(
         return []
 
     lang = str(getattr(viewmodel, "report_language", "zh") or "zh").strip().lower()
-    ui = _ui(lang)
+    ui = {key: traditional_text(value) for key, value in _ui(lang).items()}
     is_dashboard = hasattr(viewmodel, "stocks")
     blocks: List[str] = []
 

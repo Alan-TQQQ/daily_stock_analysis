@@ -14,6 +14,7 @@ import requests
 from src.config import Config
 from src.formatters import markdown_to_plain_text, strip_hidden_markdown_metadata
 from src.utils.sanitize import redact_sensitive_mapping, sanitize_diagnostic_text
+from src.report_locale import traditional_markup, traditional_text
 
 
 logger = logging.getLogger(__name__)
@@ -112,6 +113,8 @@ class Serverchan3Sender:
         Returns:
             是否发送成功
         """
+        content = traditional_markup(content)
+        title = traditional_text(title) if title is not None else None
         sendkey = self._serverchan3_sendkey.strip() if isinstance(self._serverchan3_sendkey, str) else ""
         if not sendkey:
             logger.warning("ServerChan3 SendKey not configured, skipping notification")
@@ -120,7 +123,7 @@ class Serverchan3Sender:
         # 处理消息标题
         if title is None:
             date_str = datetime.now().strftime('%Y-%m-%d')
-            title = f"📈 股票分析报告 - {date_str}"
+            title = f"📈 股票分析報告 - {date_str}"
         sanitized_content = strip_hidden_markdown_metadata(content).strip()
 
         try:

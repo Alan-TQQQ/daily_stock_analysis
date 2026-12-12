@@ -266,10 +266,10 @@ def test_agent_chat_forwards_stock_context_to_executor(tmp_path: Path) -> None:
     assert kwargs["context"]["stock_code"] == "600519"
     assert kwargs["context"]["canonical_id"] == "sh600519"
     assert kwargs["context"]["stock_name"] != "匿名标的"
-    assert kwargs["context"]["report_language"] == "en"
+    assert kwargs["context"]["report_language"] == "zh"
 
 
-def test_agent_chat_preserves_explicit_report_language(tmp_path: Path) -> None:
+def test_agent_chat_forces_chinese_despite_explicit_report_language(tmp_path: Path) -> None:
     executor = _executor()
 
     with patch("api.middlewares.auth.is_auth_enabled", return_value=False), \
@@ -285,7 +285,7 @@ def test_agent_chat_preserves_explicit_report_language(tmp_path: Path) -> None:
         )
 
     assert response.status_code == 200
-    assert executor.prepare_turn.call_args.kwargs["context"]["report_language"] == "ko"
+    assert executor.prepare_turn.call_args.kwargs["context"]["report_language"] == "zh"
 
 
 @pytest.mark.parametrize("provided_language", [None, "", "   "])
@@ -307,7 +307,7 @@ def test_agent_chat_treats_null_or_blank_report_language_as_missing(
         )
 
     assert response.status_code == 200
-    assert executor.prepare_turn.call_args.kwargs["context"]["report_language"] == "en"
+    assert executor.prepare_turn.call_args.kwargs["context"]["report_language"] == "zh"
 
 
 @pytest.mark.parametrize("provided_language", [None, "", "   "])
@@ -331,14 +331,14 @@ def test_agent_chat_stream_treats_null_or_blank_report_language_as_missing(
         )
 
     assert [event["type"] for event in events] == ["accepted", "done"]
-    assert executor.prepare_turn.call_args.kwargs["context"]["report_language"] == "en"
+    assert executor.prepare_turn.call_args.kwargs["context"]["report_language"] == "zh"
 
 
 @pytest.mark.parametrize("provided_language, expected_language", [
-    (None, "en"),
-    ("", "en"),
-    ("   ", "en"),
-    ("ko", "ko"),
+    (None, "zh"),
+    ("", "zh"),
+    ("   ", "zh"),
+    ("ko", "zh"),
 ])
 def test_build_agent_chat_context_normalizes_default_report_language(
     provided_language, expected_language
@@ -688,7 +688,7 @@ def test_litellm_stream_keeps_existing_execution_signature(tmp_path: Path) -> No
 
     assert [event["type"] for event in events] == ["accepted", "done"]
     assert events[0]["backend"] == "litellm"
-    assert executor.prepare_turn.call_args.kwargs["context"]["report_language"] == "ko"
+    assert executor.prepare_turn.call_args.kwargs["context"]["report_language"] == "zh"
     assert "cancel_event" not in executor.execute_turn.call_args.kwargs
 
 

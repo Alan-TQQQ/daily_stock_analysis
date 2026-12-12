@@ -19,6 +19,7 @@ from data_provider.base import normalize_stock_code
 from src.config import Config
 from src.formatters import markdown_to_html_document, strip_hidden_markdown_metadata
 from src.services.email_card_renderer import render_email_card_html
+from src.report_locale import traditional_markup, traditional_text
 
 
 logger = logging.getLogger(__name__)
@@ -113,7 +114,7 @@ class EmailSender:
     def _format_sender_address(self, sender: str) -> str:
         """Encode display name safely so non-ASCII sender names work across SMTP providers."""
         sender_name = self._email_config.get('sender_name') or '股票分析助手'
-        return formataddr((str(Header(str(sender_name), 'utf-8')), sender))
+        return formataddr((str(Header(traditional_text(str(sender_name)), 'utf-8')), sender))
 
     @staticmethod
     def _close_server(server: Optional[smtplib.SMTP]) -> None:
@@ -153,6 +154,8 @@ class EmailSender:
         Returns:
             是否发送成功
         """
+        content = traditional_markup(content)
+        subject = traditional_text(subject) if subject is not None else None
         if not self._is_email_configured():
             logger.warning("Email configuration incomplete, skipping notification")
             return False
@@ -166,7 +169,7 @@ class EmailSender:
             # 生成主题
             if subject is None:
                 date_str = datetime.now().strftime('%Y-%m-%d')
-                subject = f"📈 股票智能分析报告 - {date_str}"
+                subject = f"📈 股票智慧分析報告 - {date_str}"
 
             sanitized_content = strip_hidden_markdown_metadata(content or "").strip()
             if not sanitized_content and viewmodel is not None:
@@ -181,6 +184,9 @@ class EmailSender:
             if not html_content:
                 html_content = markdown_to_html_document(sanitized_content)
             
+            sanitized_content = traditional_markup(sanitized_content)
+            html_content = traditional_markup(html_content)
+
             # 构建邮件
             msg = MIMEMultipart('alternative')
             msg['Subject'] = Header(subject, 'utf-8')
@@ -248,17 +254,17 @@ class EmailSender:
         server: Optional[smtplib.SMTP] = None
         try:
             date_str = datetime.now().strftime('%Y-%m-%d')
-            subject = f"📈 股票智能分析报告 - {date_str}"
+            subject = f"📈 股票智慧分析報告 - {date_str}"
             msg = MIMEMultipart('related')
             msg['Subject'] = Header(subject, 'utf-8')
             msg['From'] = self._format_sender_address(sender)
             msg['To'] = ', '.join(receivers)
 
             alt = MIMEMultipart('alternative')
-            alt.attach(MIMEText('报告已生成，详见下方图片。', 'plain', 'utf-8'))
+            alt.attach(MIMEText('報告已產生，詳見下方圖片。', 'plain', 'utf-8'))
             html_body = (
-                '<p>报告已生成，详见下方图片（点击可查看大图）：</p>'
-                '<p><img src="cid:report-image" alt="股票分析报告" style="max-width:100%%;" /></p>'
+                '<p>報告已產生，詳見下方圖片（點擊可查看大圖）：</p>'
+                '<p><img src="cid:report-image" alt="股票分析報告" style="max-width:100%%;" /></p>'
             )
             alt.attach(MIMEText(html_body, 'html', 'utf-8'))
             msg.attach(alt)

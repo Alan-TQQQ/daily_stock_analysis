@@ -130,11 +130,8 @@ class AnalysisService:
                 )
             
             # 获取配置
-            config = get_config()
-            normalized_report_language = normalize_report_language(report_language, default="")
-            if normalized_report_language:
-                config = copy.copy(config)
-                config.report_language = normalized_report_language
+            config = copy.copy(get_config())
+            config.report_language = "zh"
             
             # 创建分析流水线
             pipeline = StockAnalysisPipeline(

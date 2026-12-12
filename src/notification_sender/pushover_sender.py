@@ -12,6 +12,7 @@ import requests
 
 from src.config import Config
 from src.formatters import chunk_content_by_max_words, markdown_to_plain_text
+from src.report_locale import traditional_markup, traditional_text
 
 
 logger = logging.getLogger(__name__)
@@ -62,11 +63,13 @@ class PushoverSender:
         
         Args:
             content: 消息内容（Markdown 格式，会转为纯文本）
-            title: 消息标题（可选，默认为"股票分析报告"）
+            title: 消息标题（可选，默认为"股票分析報告"）
 
         Returns:
             是否发送成功
         """
+        content = traditional_markup(content)
+        title = traditional_text(title) if title is not None else None
         if not self._is_pushover_configured():
             logger.warning("Pushover configuration incomplete, skipping notification")
             return False
@@ -80,7 +83,7 @@ class PushoverSender:
         # 处理消息标题
         if title is None:
             date_str = datetime.now().strftime('%Y-%m-%d')
-            title = f"📈 股票分析报告 - {date_str}"
+            title = f"📈 股票分析報告 - {date_str}"
         
         # Pushover 消息限制 1024 字符
         max_length = 1024

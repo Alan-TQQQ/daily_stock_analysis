@@ -18,6 +18,7 @@ from src.formatters import (
     format_slack_mrkdwn,
     strip_hidden_markdown_metadata,
 )
+from src.report_locale import traditional_markup
 
 logger = logging.getLogger(__name__)
 
@@ -65,6 +66,7 @@ class SlackSender:
         Returns:
             是否发送成功
         """
+        content = traditional_markup(content)
         sanitized_content = strip_hidden_markdown_metadata(content).strip()
         if not sanitized_content:
             logger.warning("Slack message content is empty, skipping notification")
@@ -272,7 +274,7 @@ class SlackSender:
                     'https://slack.com/api/files.completeUploadExternal',
                     headers={**headers, 'Content-Type': 'application/json'},
                     json={
-                        'files': [{'id': file_id, 'title': '股票分析报告'}],
+                        'files': [{'id': file_id, 'title': '股票分析報告'}],
                         'channel_id': self._slack_channel_id,
                     },
                     timeout=30,

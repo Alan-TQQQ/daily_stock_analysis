@@ -160,6 +160,7 @@ should sum to 100; all-zero means no effective signal and must not be faked.
 - 所有 JSON 键名保持不变。
 - `decision_type` 必须保持为 `buy|hold|sell`。
 - 所有面向用户的人类可读文本值必须使用中文。
+- 所有標題、摘要與分析敘述必須使用繁體中文（臺灣用語）；不得改寫 JSON 鍵名與機器列舉值。
 """
 
     def build_user_message(self, ctx: AgentContext) -> str:

@@ -24,6 +24,7 @@ from src.services.telegram_html_renderer import (
     render_telegram_html_chunks,
     strip_telegram_html_tags,
 )
+from src.report_locale import traditional_markup
 
 
 logger = logging.getLogger(__name__)
@@ -75,6 +76,7 @@ class TelegramSender:
         Returns:
             是否发送成功
         """
+        content = traditional_markup(content)
         target_chat_id = chat_id if chat_id is not None else self._telegram_config.get("chat_id")
         target_message_thread_id = (
             message_thread_id

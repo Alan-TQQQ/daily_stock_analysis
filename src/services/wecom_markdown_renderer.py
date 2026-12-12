@@ -17,6 +17,7 @@ import re
 from typing import Any, Dict, List
 
 from src.formatters import extract_market_review_summary_lines, slice_at_max_bytes
+from src.report_locale import traditional_text
 
 WECOM_MARKDOWN_MAX_BYTES = 4096
 
@@ -32,6 +33,7 @@ _SNIPER_ICON = {
 
 
 def _clean_text(val: object) -> str:
+    val = traditional_text(str(val or ""))
     text = _FONT_TAG_RE.sub("", str(val or ""))
     return _LINE_BREAK_RE.sub(" ", text).strip()
 
@@ -533,7 +535,7 @@ def render_wecom_markdown_chunks(
 
     budget = max(512, min(int(max_bytes or 4000), WECOM_MARKDOWN_MAX_BYTES))
     lang = str(getattr(viewmodel, "report_language", "zh") or "zh").strip().lower()
-    ui = _ui(lang)
+    ui = {key: traditional_text(value) for key, value in _ui(lang).items()}
     is_dashboard = hasattr(viewmodel, "stocks")
     footer_parts = [
         _clean_text(p) for p in (

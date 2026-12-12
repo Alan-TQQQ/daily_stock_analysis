@@ -148,6 +148,7 @@ $pyInstallerArgs = @(
   '--collect-data', 'fxmacrodata_public',
   '--collect-all', 'py_mini_racer',
   '--collect-all', 'fin_primitives',
+  '--collect-all', 'opencc',
   '--collect-all', 'src.services.screening',
   '--collect-all', 'futu',
   '--exclude-module', 'litellm',

@@ -3591,7 +3591,7 @@ class Config:
 
     @classmethod
     def _parse_report_language(cls, value: Optional[str]) -> str:
-        """Parse REPORT_LANGUAGE, fallback to zh for invalid values."""
+        """Keep the Chinese analysis branch; this fork localizes output to zh-TW."""
         normalized = normalize_report_language(value, default="zh")
         raw = (value or "").strip()
         if raw and not is_supported_report_language_value(raw):
@@ -3599,7 +3599,11 @@ class Config:
                 "REPORT_LANGUAGE '%s' invalid, fallback to 'zh' (valid: zh/en/ko)",
                 value,
             )
-        return normalized
+        if normalized != "zh":
+            logging.getLogger(__name__).warning(
+                "This fork forces Traditional Chinese output; REPORT_LANGUAGE=%r is ignored", value
+            )
+        return "zh"
 
     @classmethod
     def _parse_news_strategy_profile(cls, value: Optional[str]) -> str:

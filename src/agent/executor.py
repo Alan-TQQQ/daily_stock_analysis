@@ -37,6 +37,7 @@ from src.market_phase_prompt import format_market_phase_prompt_section
 from src.market_structure_prompt import format_market_structure_prompt_section
 from src.services.daily_market_context import format_daily_market_context_prompt_section
 from src.stock_analyzer import is_trend_result_populated
+from src.report_locale import TRADITIONAL_LANGUAGE_INSTRUCTION
 
 logger = logging.getLogger(__name__)
 
@@ -814,7 +815,7 @@ def _build_language_section(report_language: str, *, chat_mode: bool = False) ->
         return """
 ## 输出语言
 
-- 默认使用中文回答。
+- 預設使用繁體中文（臺灣用語）回答。
 - 若输出 JSON，键名保持不变，所有面向用户的文本值使用中文。
 """
 
@@ -843,7 +844,7 @@ def _build_language_section(report_language: str, *, chat_mode: bool = False) ->
 - 所有 JSON 键名保持不变。
 - `decision_type` 必须保持为 `buy|hold|sell`。
 - 所有面向用户的人类可读文本值必须使用中文。
-"""
+""" + TRADITIONAL_LANGUAGE_INSTRUCTION
 
 
 # ============================================================
