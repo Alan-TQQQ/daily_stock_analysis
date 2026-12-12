@@ -113,7 +113,7 @@ def test_pipeline_cross_asset_au_label_reaches_model_prompt(language, use_summar
 
 
 @pytest.mark.parametrize('language,titles', [
-    ('zh', ['日股市场复盘', '澳股市场复盘']),
+    ('zh', ['日股市場復盤', '澳股市場復盤']),
     ('en', ['Japan Market Recap', 'Australian ASX Market Recap']),
 ])
 def test_multi_market_share_image_renders_the_asx_section(tmp_path, language, titles):

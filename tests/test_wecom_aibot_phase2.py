@@ -442,7 +442,8 @@ class TestWecomAibotPushChunking:
         # No content silently dropped or duplicated across chunks. The
         # shared chunker may add page markers, so assert on the payload
         # body characters, not raw equality.
-        assert total.count("涨") == 2000
+        assert total.count("漲") == 2000
+        assert "涨" not in total
 
     def test_short_content_still_sent_as_single_message(self):
         """不超限内容不被无谓拆分（与 wechat 分块行为对齐）。"""

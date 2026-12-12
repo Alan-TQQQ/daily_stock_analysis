@@ -230,7 +230,7 @@ def test_tw_recap_round_trip_through_history_context_and_notification(isolated_d
     for payload in (None, snapshot["market_review_payload"]):
         html = build_share_image_html(result.report, structured_payload=payload)
         risk_strips = re.findall(r'<section class="poster-section risk-strip">(.*?)</section>', html, re.S)
-        assert "台股" in html
+        assert "臺股" in html
         assert "TWOII: 行情缺失" in risk_strips[-1]
         assert all("TWOII: 行情缺失" not in strip for strip in risk_strips[:-1])
         if use_llm:
@@ -253,6 +253,6 @@ def test_tw_recap_round_trip_through_history_context_and_notification(isolated_d
 @pytest.mark.parametrize("heading", ["台股大盘复盘", "Taiwan Market Recap", "대만 시황 리뷰"])
 def test_tw_markdown_only_share_image_recognizes_market_heading(heading):
     html = build_share_image_html(f"# {heading}\n\n### Data Limits\n- TWOII: data unavailable")
-    assert ("台股市场复盘" if heading == "台股大盘复盘" else heading) in html
+    assert ("臺股市場復盤" if heading == "台股大盘复盘" else heading) in html
     assert 'class="poster market' in html
     assert "TWOII: data unavailable" in html

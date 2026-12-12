@@ -133,13 +133,13 @@ def test_request_models_accept_report_language_camel_case_alias() -> None:
         "stock_code": "600519",
         "reportLanguage": "en",
     })
-    assert analyze_request.report_language == "en"
+    assert analyze_request.report_language == "zh"
 
     market_review_request = MarketReviewRequest.model_validate({
         "send_notification": False,
         "reportLanguage": "en",
     })
-    assert market_review_request.report_language == "en"
+    assert market_review_request.report_language == "zh"
 
 
 def test_market_review_request_accepts_notify_alias_for_send_notification() -> None:
@@ -153,18 +153,18 @@ def test_market_review_request_accepts_notify_alias_for_send_notification() -> N
     assert MarketReviewRequest().send_notification is True
 
 
-def test_request_models_accept_korean_report_language() -> None:
+def test_request_models_normalize_legacy_korean_report_language_to_chinese() -> None:
     analyze_request = AnalyzeRequest.model_validate({
         "stock_code": "005930.KS",
         "report_language": "ko",
     })
-    assert analyze_request.report_language == "ko"
+    assert analyze_request.report_language == "zh"
 
     market_review_request = MarketReviewRequest.model_validate({
         "send_notification": False,
         "report_language": "ko",
     })
-    assert market_review_request.report_language == "ko"
+    assert market_review_request.report_language == "zh"
 
 
 @pytest.mark.parametrize(

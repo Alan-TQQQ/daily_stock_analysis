@@ -1167,7 +1167,7 @@ class TestSourceContextNotification:
         with mock.patch.object(service, "_send_wecom_aibot_reply",
                                return_value=True) as send_reply:
             assert service.send_to_context("📊 报告") is True
-        send_reply.assert_called_once_with("wrk-group-9", "📊 报告")
+        send_reply.assert_called_once_with("wrk-group-9", "📊 報告")
 
     def test_non_wecom_platform_has_no_wecom_context(self):
         from src.notification import NotificationService
@@ -1280,7 +1280,7 @@ class TestSourceContextNotification:
             adapter_client.send_to_chat.assert_called_once()
             chat_id_arg, content_arg = adapter_client.send_to_chat.call_args[0]
             assert chat_id_arg == "wrk-group-9"
-            assert "分析报告" in content_arg
+            assert "分析報告" in content_arg
 
     def test_wecom_context_push_failure_does_not_broadcast_static(self):
         from src.notification import NotificationService

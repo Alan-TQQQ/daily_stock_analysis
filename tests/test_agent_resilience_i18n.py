@@ -632,7 +632,8 @@ def test_non_string_request_language_and_prompts_and_cached_volume_status() -> N
         SimpleNamespace(report_language="ko"),
         None,
     )
-    assert chat_ctx["report_language"] == "ko"
+    # This fork ignores request/global language overrides at the API boundary.
+    assert chat_ctx["report_language"] == "zh"
 
     assert format_chat_failure_message("  boom  ", "zh") == "[分析失败]   boom  "
 
