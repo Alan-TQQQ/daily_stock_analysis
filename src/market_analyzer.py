@@ -2658,6 +2658,7 @@ Output the report content directly, no extra commentary.
 - emoji 仅在标题处少量使用（每个标题最多1个）
 - {workflow_hint}
 - 不要重复列出已由系统注入的表格数据；正文负责解释表格背后的含义
+- 語言強制要求：所有標題與內文必須全程使用「繁體中文（台灣用語）」撰寫，嚴禁出現任何簡體字。
 {data_boundary_requirement}
 
 ---
