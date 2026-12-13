@@ -1431,6 +1431,14 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
             if recognized and structured is None:
                 structured = data
             head = cleaned[: match.start()].rstrip()
+            # Some models echo the internal appendix caption immediately before JSON.
+            head = re.sub(
+                r"(?im)(?:^|\n)[ \t]*(?:#{1,6}[ \t]+)?[【\[]?"
+                r"(?:结构化数据附录|結構化(?:資料|數據)附錄|Structured Data Appendix)"
+                r"[^\n]*(?:\n[ \t]*-{3,})?[ \t]*$",
+                "",
+                head,
+            ).rstrip()
             # 剥离紧邻附录、因附录而遗留的分隔线（如 “---”），保持正文自然收尾。
             head = re.sub(r"\n\s*-{3,}\s*$", "", head).rstrip()
             # Issue #1584: 仅移除附录 fence 本身，保留其后文本（如数据注入追加的

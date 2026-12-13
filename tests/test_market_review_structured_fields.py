@@ -257,6 +257,21 @@ class TestStructuredAppendixExtraction:
         assert cleaned == '### 五、風險提示\n- 控制風險。\n\n### 資料邊界\n- TWOII: 行情缺失'
         assert data is None
 
+    @pytest.mark.parametrize("caption", [
+        '【結構化資料附錄（系統解析用，必須輸出在報告最後）】',
+        '### 结构化数据附录（系统解析用）',
+        '[Structured Data Appendix (machine-readable)]',
+    ])
+    @pytest.mark.parametrize("ending", ['', '\n```'])
+    def test_hides_echoed_internal_caption_with_its_appendix(self, caption, ending):
+        prose = '### 五、風險提示\n- 建議僅供參考，不構成投資建議。'
+        report = prose + '\n\n---\n\n' + caption + '\n\n```json\n{"summary": {' + ending
+
+        cleaned, data = MarketAnalyzer._extract_structured_market_review_appendix(report)
+
+        assert cleaned == prose
+        assert data is None
+
 
 class TestPayloadStructuredFields:
     def test_truncated_appendix_is_hidden_from_markdown_payload_and_email_card(self):
