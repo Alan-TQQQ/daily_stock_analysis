@@ -86,8 +86,12 @@ _MARKET_REVIEW_STRUCTURED_KEYS = frozenset({
 })
 
 _MARKET_REVIEW_FENCE_PATTERN = re.compile(
-    r"```[ \t]*(?:json)?[ \t]*\r?\n(?P<body>.*?)```",
-    flags=re.DOTALL | re.IGNORECASE,
+    r"^[ \t]*```(?P<language>[^\r\n`]*)\r?\n(?P<body>.*?)"
+    r"(?:(?P<closed>^[ \t]*```[ \t]*\r?$)|\Z)",
+    flags=re.DOTALL | re.MULTILINE,
+)
+_MARKET_REVIEW_APPENDIX_START_PATTERN = re.compile(
+    r'^\s*\{\s*"(?:' + "|".join(sorted(_MARKET_REVIEW_STRUCTURED_KEYS)) + r')"\s*:'
 )
 
 # OR-COR-50abc372：JSON 解码会保留未配对的 UTF-16 代理码点（\ud800–\udfff）。它们无法编码为
@@ -1406,8 +1410,8 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
     ) -> Tuple[str, Optional[Dict[str, Any]]]:
         """Split the machine-readable fenced-JSON appendix from the review markdown.
 
-        Fail-open: the original text and ``None`` are returned whenever no valid
-        appendix exists, so old-style reports stay byte-identical.
+        Recognized internal appendices are hidden even if malformed or truncated.
+        Only valid JSON supplies metadata; unrelated code and prose stay intact.
         """
         if not text or "```" not in text:
             return text, None
@@ -1415,29 +1419,38 @@ Focus on index trend, liquidity, and sector rotation to shape the next-session t
             matches = list(_MARKET_REVIEW_FENCE_PATTERN.finditer(text))
         except Exception:
             return text, None
+        cleaned = text
+        structured = None
         for match in reversed(matches):
+            if match.group("language").strip().lower() not in {"", "json"}:
+                continue
             data = cls._parse_market_review_json_candidate(match.group("body"))
-            if data is None:
+            recognized = bool(data and (_MARKET_REVIEW_STRUCTURED_KEYS & data.keys()))
+            if not recognized and not _MARKET_REVIEW_APPENDIX_START_PATTERN.match(match.group("body")):
                 continue
-            if not (_MARKET_REVIEW_STRUCTURED_KEYS & set(data.keys())):
-                continue
-            head = text[: match.start()].rstrip()
+            if recognized and structured is None:
+                structured = data
+            head = cleaned[: match.start()].rstrip()
             # 剥离紧邻附录、因附录而遗留的分隔线（如 “---”），保持正文自然收尾。
             head = re.sub(r"\n\s*-{3,}\s*$", "", head).rstrip()
             # Issue #1584: 仅移除附录 fence 本身，保留其后文本（如数据注入追加的
             # 兜底板块/概念表），避免剥离附录时把 fence 之后的内容一并截断。
-            tail = text[match.end():].strip()
+            tail = cleaned[match.end():].strip()
+            if not match.group("closed"):
+                # Data injection can append Markdown after a truncated appendix.
+                # Preserve those sections instead of dropping everything to EOF.
+                suffix = re.search(r"(?m)^[ \t]*#{1,6}[ \t]+\S", match.group("body"))
+                if suffix:
+                    tail = match.group("body")[suffix.start():].strip()
             cleaned = f"{head}\n\n{tail}" if tail else head
-            return cleaned, data
-        return text, None
+        return cleaned, structured
 
     @staticmethod
     def _parse_market_review_json_candidate(raw: Any) -> Optional[Dict[str, Any]]:
         try:
             data = json.loads(raw)
         except (TypeError, ValueError, RecursionError):
-            # RecursionError：超深嵌套附录 JSON 解码超限，按畸形附录 fail-open，
-            # 保留已生成的 Markdown 正文，绝不让附录解析打断复盘主流程。
+            # Ignore invalid metadata without interrupting the report pipeline.
             return None
         return data if isinstance(data, dict) else None
 
@@ -2879,7 +2892,7 @@ Market conditions can change quickly. The data above is for reference only and d
         else:
             report = self.generate_market_review(overview, news)
         self._emit_progress(progress_callback, 85, self._stage_progress_message("finalize"))
-        # Issue #1584: 提取并剥离 LLM 结构化附录；失败时保持原报告不变（fail-open）。
+        # Extract valid metadata and hide recognized internal appendices even when truncated.
         report, llm_structured = self._extract_structured_market_review_appendix(report)
         # OR-COR-6c30b83b：模型只返回有效附录时正文为空，外层编排（正文为空即不保存/
         # 不推送/直接报错）会连已解析的附录字段一起丢弃。回填模板报告兜底，

@@ -45,6 +45,8 @@ Telegram messages encountering HTTP 429 prefer [Bot API `parameters.retry_after`
 
 ## Report Rendering & Chunking
 
+Recognized internal market-review JSON appendices are removed before building reports and notification cards, including malformed JSON or responses truncated before the closing fence. Existing prose and risk warnings remain; invalid metadata is ignored. Unrelated code/JSON blocks and later injected coverage notes or sector tables are preserved. This uses the existing pipeline without new settings or extra model calls. Previously delivered messages are unchanged; reverting the fix commit restores the previous behavior.
+
 Notification entry points, content sources, and overall layout remain backward-compatible while unifying channel capabilities, `PreparedMessage`, renderer presets, and structure-aware chunking.
 
 Email cards and the Markdown fallback support light and dark modes. If the mail client strips the stylesheet, report text inherits the client’s default color. Clients that force color inversion may display different colors. PushPlus keeps the dark-mode media query and uses system fonts without duplicate email-specific styles to conserve space within the 19,500-byte HTML limit.

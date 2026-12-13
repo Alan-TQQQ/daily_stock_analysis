@@ -211,10 +211,73 @@ class TestStructuredAppendixExtraction:
         cleaned, data = ma._extract_structured_market_review_appendix(report)
 
         assert "### 一、盘面总览" in cleaned, cleaned[:200]
+        assert "```json" not in cleaned
+        assert data is None
+
+    @pytest.mark.parametrize("ending", ["", "\n```"])
+    @pytest.mark.parametrize("body", [
+        '{"summary": {"temperature": 55}, "indices": [{"code": "DJI", "comment": "相對落後"',
+        '{"summary": {"temperature": 55,}}',
+        '{"indices": [',
+    ])
+    def test_hides_recognized_malformed_appendix_without_losing_risks(self, body, ending):
+        prose = "## 大盤復盤\n\n### 五、風險提示\n- 建議僅供參考，不構成投資建議。"
+        report = prose + "\n\n---\n\n```json\n" + body + ending
+
+        cleaned, data = MarketAnalyzer._extract_structured_market_review_appendix(report)
+
+        assert cleaned == prose
+        assert data is None
+
+    def test_preserves_ordinary_code_before_internal_appendix(self):
+        prose = '## 報告\n\n```python\nprint("example")\n```\n\n```json\n{"unrelated": true}\n```'
+        report = prose + '\n\n```json\n{"summary": {"temperature": 55}}\n```'
+
+        cleaned, data = MarketAnalyzer._extract_structured_market_review_appendix(report)
+
+        assert cleaned == prose
+        assert data == {"summary": {"temperature": 55}}
+
+    def test_removes_all_internal_appendices_and_keeps_latest_valid_metadata(self):
+        report = '正文\n\n```json\n{"summary": {"temperature": 40}}\n```\n\n'
+        report += '```json\n{"summary": {"temperature": 55}}\n```\n\n'
+        report += '```json\n{"summary": {'
+
+        cleaned, data = MarketAnalyzer._extract_structured_market_review_appendix(report)
+
+        assert cleaned == "正文"
+        assert data == {"summary": {"temperature": 55}}
+
+    def test_truncated_appendix_preserves_later_injected_markdown(self):
+        report = '### 五、風險提示\n- 控制風險。\n\n```json\n{"summary": {"temperature": 55'
+        report += '\n\n### 資料邊界\n- TWOII: 行情缺失'
+
+        cleaned, data = MarketAnalyzer._extract_structured_market_review_appendix(report)
+
+        assert cleaned == '### 五、風險提示\n- 控制風險。\n\n### 資料邊界\n- TWOII: 行情缺失'
         assert data is None
 
 
 class TestPayloadStructuredFields:
+    def test_truncated_appendix_is_hidden_from_markdown_payload_and_email_card(self):
+        from src.services.email_card_renderer import render_email_card_html
+        from src.services.report_viewmodel import build_market_review_viewmodel
+
+        prose = '## 大盤復盤\n\n### 五、風險提示\n- 建議僅供參考，不構成投資建議。'
+        ma = _make_analyzer(report_text=prose + '\n\n```json\n{"summary": {"temperature": 55')
+
+        result = ma._run_daily_review_parts()
+
+        assert '風險提示' in result.report
+        assert '```json' not in result.report
+        assert '"temperature"' not in result.report
+        assert result.structured_payload['markdown_report'] == result.report
+        vm = build_market_review_viewmodel(result.overview, report_markdown=result.report)
+        html = render_email_card_html(vm)
+        assert '風險提示' in html
+        assert '```json' not in html
+        assert 'temperature' not in html
+
     def test_full_appendix_populates_all_new_payload_fields(self):
         ma = _make_analyzer(report_text=_appendix_report(FULL_APPENDIX))
 
