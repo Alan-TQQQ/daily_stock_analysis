@@ -25,6 +25,14 @@ on:
         required: false
         default: false
         type: boolean
+      cloud_scheduler:
+        description: '雲端排程來源'
+        required: false
+        type: choice
+        default: 'claude'
+        options:
+          - claude
+          - cloudflare
       cloud_schedule_date:
         description: '外部排程對應的台灣日期（YYYY-MM-DD）'
         required: false
@@ -50,7 +58,7 @@ jobs:
           printf 'Trigger: %s; runner: %s; no notification sent.\n' "$GITHUB_EVENT_NAME" "$RUNNER_ENVIRONMENT"
 
   analyze:
-    if: ${{ inputs.mode != 'schedule-probe' && (github.event_name != 'schedule' || vars.REPORT_SCHEDULER != 'claude') }}
+    if: ${{ inputs.mode != 'schedule-probe' && (github.event_name != 'schedule' || (vars.REPORT_SCHEDULER != 'claude' && vars.REPORT_SCHEDULER != 'cloudflare')) }}
     runs-on: ubuntu-latest
     # 兼容误将 STOCK_LIST 配到同名 Environment variables 的场景；
     # 推荐位置仍是 Settings -> Secrets and variables -> Actions -> Repository variables。
@@ -66,12 +74,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CLOUD_DATE: ${{ inputs.cloud_schedule_date }}
           DISPATCH_MODE: ${{ inputs.mode }}
+          CLOUD_SCHEDULER: ${{ inputs.cloud_scheduler || 'claude' }}
           REPORT_SCHEDULER: ${{ vars.REPORT_SCHEDULER }}
         run: |
           read -r today weekday hour < <(TZ=Asia/Taipei date "+%F %u %H")
-          if [[ "$REPORT_SCHEDULER" != claude || "$DISPATCH_MODE" != full ||
+          if [[ ( "$CLOUD_SCHEDULER" != claude && "$CLOUD_SCHEDULER" != cloudflare ) ||
+                "$REPORT_SCHEDULER" != "$CLOUD_SCHEDULER" || "$DISPATCH_MODE" != full ||
                 "$CLOUD_DATE" != "$today" || "$weekday" -gt 5 || "$hour" -lt 19 ]]; then
-            echo '::error::Claude 排程未啟用，或此請求不符合台灣平日晚上 19:00 之後的完整報告條件。'
+            echo '::error::此雲端排程來源未啟用，或此請求不符合台灣平日晚上 19:00 之後的完整報告條件。'
             exit 1
           fi
           if [[ "${GITHUB_RUN_ATTEMPT:-1}" != 1 ]]; then
