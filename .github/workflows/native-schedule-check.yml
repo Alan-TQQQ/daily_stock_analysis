@@ -1,16 +1,13 @@
 name: Native schedule check
 on:
-  schedule:
-    - cron: '47 * * * *'
-    - cron: '52 * * * *'
-      timezone: Asia/Taipei
+  workflow_dispatch:
 permissions: {}
 jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
-      - name: Record the native schedule event
+      - name: Record the diagnostics event
         env:
           TRIGGER: ${{ github.event.schedule }}
         run: |
