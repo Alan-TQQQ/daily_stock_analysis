@@ -1,9 +1,10 @@
 name: 每日股票分析
 
 on:
-  # 週一至週五台灣時間 19:00（UTC 11:00）
+  # 週一至週五台灣時間 18:53 喚醒，19:00 起執行分析與推播。
+  # 避開 GitHub Actions 整點排程尖峰；cron 使用 UTC。
   schedule:
-    - cron: '0 11 * * 1-5'
+    - cron: '53 10 * * 1-5'
   
   # 手动触发
   workflow_dispatch:
@@ -60,6 +61,23 @@ jobs:
         run: |
           mkdir -p data logs reports
       
+      - name: 等候台灣時間 19:00
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          TZ: Asia/Taipei
+        run: |
+          target=$(date -d 'today 19:00' +%s)
+          now=$(date +%s)
+          wait_seconds=$((target - now))
+          if (( wait_seconds > 420 )); then
+            echo '::error::排程於預期時段前啟動，已中止分析。'
+            exit 1
+          fi
+          if (( wait_seconds > 0 )); then
+            echo "等待 ${wait_seconds} 秒後開始分析。"
+            sleep "$wait_seconds"
+          fi
+
       - name: 执行股票分析
         env:
           # ==========================================
